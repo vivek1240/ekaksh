@@ -1,0 +1,6 @@
+llama-parse
+llama-index
+llama-index-llms-openai
+llama-index-program-openai
+pydantic
+python-dotenv
