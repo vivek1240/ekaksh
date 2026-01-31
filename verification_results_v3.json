@@ -2581,5 +2581,3081 @@
       "Missing important document: Encumbrance certificate.",
       "Decision: REJECT due to critical mismatch and missing important document."
     ]
+  },
+  "EKA-2026-01-31T10:45:36.746824-1234": {
+    "verification_id": "EKA-2026-01-31T10:45:36.746824-1234",
+    "timestamp": "2026-01-31T10:45:36.746824",
+    "processing_time_ms": 114246,
+    "total_documents_processed": 4,
+    "total_files_processed": 4,
+    "decision": "REJECT",
+    "overall_confidence": 0.9,
+    "documents_present": [
+      "sale_deed",
+      "pan_card",
+      "aadhaar_card",
+      "property_card_7_12"
+    ],
+    "documents_missing_critical": [],
+    "documents_missing_important": [
+      "encumbrance_certificate"
+    ],
+    "documents_missing_recommended": [
+      "property_tax_receipt",
+      "noc_society",
+      "mutation_entry"
+    ],
+    "document_presence_details": [
+      {
+        "document_type": "sale_deed",
+        "is_present": true,
+        "confidence": 0.95,
+        "file_source": "doc_1_sale_deed_pages_1-1",
+        "page_numbers": [
+          1
+        ],
+        "quality_score": 0.95,
+        "issues": []
+      },
+      {
+        "document_type": "pan_card",
+        "is_present": true,
+        "confidence": 1.0,
+        "file_source": "doc_2_pan_card_pages_1-1",
+        "page_numbers": [
+          1
+        ],
+        "quality_score": 1.0,
+        "issues": []
+      },
+      {
+        "document_type": "aadhaar_card",
+        "is_present": true,
+        "confidence": 0.95,
+        "file_source": "doc_3_aadhaar_card_pages_1-1",
+        "page_numbers": [
+          1
+        ],
+        "quality_score": 0.95,
+        "issues": []
+      },
+      {
+        "document_type": "property_card_7_12",
+        "is_present": true,
+        "confidence": 0.95,
+        "file_source": "doc_4_property_card_7_12_pages_1-1",
+        "page_numbers": [
+          1
+        ],
+        "quality_score": 0.95,
+        "issues": []
+      },
+      {
+        "document_type": "encumbrance_certificate",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "property_tax_receipt",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "noc_society",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "mutation_entry",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      }
+    ],
+    "document_results": [
+      {
+        "document_id": "doc_1_sale_deed_pages_1-1",
+        "file_name": "doc_1_sale_deed_pages_1-1",
+        "expected_type": "sale_deed",
+        "detected_type": "sale_deed",
+        "type_match": true,
+        "confidence_scores": {
+          "document_quality": 0.95,
+          "document_relevance": 0.95,
+          "extraction_confidence": 0.95,
+          "overall": 0.95
+        },
+        "extracted_data": {},
+        "issues": [
+          {
+            "issue_id": "issue_1",
+            "issue_type": "missing_witness_signatures",
+            "severity": "HIGH",
+            "field_name": "witness_signatures",
+            "expected_value": null,
+            "actual_value": null,
+            "description": "Witness signatures are missing in the sale deed.",
+            "recommendation_en": "Ensure witness signatures are present in the sale deed."
+          }
+        ]
+      },
+      {
+        "document_id": "doc_2_pan_card_pages_1-1",
+        "file_name": "doc_2_pan_card_pages_1-1",
+        "expected_type": "pan_card",
+        "detected_type": "pan_card",
+        "type_match": true,
+        "confidence_scores": {
+          "document_quality": 1.0,
+          "document_relevance": 1.0,
+          "extraction_confidence": 1.0,
+          "overall": 1.0
+        },
+        "extracted_data": {},
+        "issues": []
+      },
+      {
+        "document_id": "doc_3_aadhaar_card_pages_1-1",
+        "file_name": "doc_3_aadhaar_card_pages_1-1",
+        "expected_type": "aadhaar_card",
+        "detected_type": "aadhaar_card",
+        "type_match": true,
+        "confidence_scores": {
+          "document_quality": 0.95,
+          "document_relevance": 0.95,
+          "extraction_confidence": 0.95,
+          "overall": 0.95
+        },
+        "extracted_data": {},
+        "issues": []
+      },
+      {
+        "document_id": "doc_4_property_card_7_12_pages_1-1",
+        "file_name": "doc_4_property_card_7_12_pages_1-1",
+        "expected_type": "property_card_7_12",
+        "detected_type": "property_card_7_12",
+        "type_match": true,
+        "confidence_scores": {
+          "document_quality": 0.95,
+          "document_relevance": 0.95,
+          "extraction_confidence": 0.95,
+          "overall": 0.95
+        },
+        "extracted_data": {},
+        "issues": [
+          {
+            "issue_id": "issue_2",
+            "issue_type": "seller_owner_mismatch",
+            "severity": "CRITICAL",
+            "field_name": "seller_owner_match",
+            "expected_value": null,
+            "actual_value": null,
+            "description": "Seller in sale deed ('Sunita Joshi') does not match owner in property card ('Amit Patel').",
+            "recommendation_en": "Verify the ownership details and ensure they match across documents."
+          }
+        ]
+      }
+    ],
+    "cross_validation_results": [
+      {
+        "validation_type": "buyer_seller_chain",
+        "documents_compared": [
+          "sale_deed",
+          "property_card_7_12"
+        ],
+        "is_consistent": false,
+        "issue": {
+          "issue_id": "issue_2",
+          "issue_type": "seller_owner_mismatch",
+          "severity": "CRITICAL",
+          "field_name": "seller_owner_match",
+          "expected_value": null,
+          "actual_value": null,
+          "description": "Seller in sale deed ('Sunita Joshi') does not match owner in property card ('Amit Patel').",
+          "recommendation_en": "Verify the ownership details and ensure they match across documents."
+        }
+      },
+      {
+        "validation_type": "name_match",
+        "documents_compared": [
+          "pan_card",
+          "property_card_7_12"
+        ],
+        "is_consistent": true,
+        "issue": null
+      },
+      {
+        "validation_type": "name_match",
+        "documents_compared": [
+          "aadhaar_card",
+          "property_card_7_12"
+        ],
+        "is_consistent": true,
+        "issue": null
+      },
+      {
+        "validation_type": "survey_number_match",
+        "documents_compared": [
+          "sale_deed",
+          "property_card_7_12"
+        ],
+        "is_consistent": true,
+        "issue": null
+      }
+    ],
+    "missing_documents": [
+      "encumbrance_certificate",
+      "property_tax_receipt",
+      "noc_society",
+      "mutation_entry"
+    ],
+    "consistency_checks": [
+      {
+        "check_type": "name_match",
+        "documents_involved": [
+          "doc_2_pan_card_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "field_name": "name",
+        "values_compared": {
+          "doc_2_pan_card_pages_1-1::name": "AMIT PATEL",
+          "doc_4_property_card_7_12_pages_1-1::owner": "Amit Patel"
+        },
+        "is_consistent": true,
+        "similarity_score": 1.0,
+        "issue_description": null,
+        "severity": null
+      },
+      {
+        "check_type": "name_match",
+        "documents_involved": [
+          "doc_3_aadhaar_card_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "field_name": "name",
+        "values_compared": {
+          "doc_3_aadhaar_card_pages_1-1::name": "Amit Patel",
+          "doc_4_property_card_7_12_pages_1-1::owner": "Amit Patel"
+        },
+        "is_consistent": true,
+        "similarity_score": 1.0,
+        "issue_description": null,
+        "severity": null
+      },
+      {
+        "check_type": "survey_number_match",
+        "documents_involved": [
+          "doc_1_sale_deed_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "field_name": "survey_number",
+        "values_compared": {
+          "doc_1_sale_deed_pages_1-1": "789/3",
+          "doc_4_property_card_7_12_pages_1-1": "789/3"
+        },
+        "is_consistent": true,
+        "similarity_score": 1.0,
+        "issue_description": null,
+        "severity": null
+      },
+      {
+        "check_type": "buyer_seller_chain",
+        "documents_involved": [
+          "doc_1_sale_deed_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "field_name": "seller_owner_match",
+        "values_compared": {
+          "seller": "Sunita Joshi",
+          "owner": "Amit Patel"
+        },
+        "is_consistent": false,
+        "similarity_score": 0.2727272727272727,
+        "issue_description": "Seller in sale deed ('Sunita Joshi') does not match owner in property card ('Amit Patel')",
+        "severity": "CRITICAL"
+      }
+    ],
+    "name_consistency_score": 1.0,
+    "property_consistency_score": 1.0,
+    "person_profiles": [
+      {
+        "role": "buyer",
+        "names_found": {
+          "doc_1_sale_deed_pages_1-1": "Amit Patel",
+          "doc_2_pan_card_pages_1-1": "AMIT PATEL",
+          "doc_3_aadhaar_card_pages_1-1": "Amit Patel"
+        },
+        "canonical_name": "Amit Patel",
+        "name_consistency_score": 1.0,
+        "id_documents": {
+          "pan": "BKLPP8899N",
+          "aadhaar": "XXXX-XXXX-3456"
+        },
+        "addresses_found": {
+          "doc_3_aadhaar_card_pages_1-1": "House No. 234, Sunrise Apartments, Wadgaon Sheri, Pune - 411014"
+        },
+        "address_consistency_score": 1.0
+      },
+      {
+        "role": "seller",
+        "names_found": {
+          "doc_1_sale_deed_pages_1-1": "Sunita Joshi"
+        },
+        "canonical_name": "Sunita Joshi",
+        "name_consistency_score": 1.0,
+        "id_documents": {},
+        "addresses_found": {},
+        "address_consistency_score": 1.0
+      },
+      {
+        "role": "owner",
+        "names_found": {
+          "doc_4_property_card_7_12_pages_1-1": "Amit Patel"
+        },
+        "canonical_name": "Amit Patel",
+        "name_consistency_score": 1.0,
+        "id_documents": {},
+        "addresses_found": {},
+        "address_consistency_score": 1.0
+      }
+    ],
+    "seal_signature_analysis": [
+      {
+        "document_type": "sale_deed",
+        "has_official_seal": true,
+        "seal_quality": "clear",
+        "has_signature": true,
+        "signature_count": 2,
+        "expected_seals": [
+          "Sub-registrar seal",
+          "revenue stamps",
+          "witness signatures"
+        ],
+        "missing_seals": [
+          "witness signatures"
+        ],
+        "verification_notes": "The document contains a clear Sub-registrar seal and signatures from both parties. However, witness signatures are missing, which are expected for a sale deed."
+      },
+      {
+        "document_type": "property_card_7_12",
+        "has_official_seal": true,
+        "seal_quality": "clear",
+        "has_signature": true,
+        "signature_count": 2,
+        "expected_seals": [
+          "Talathi seal/signature",
+          "Tehsildar seal"
+        ],
+        "missing_seals": [],
+        "verification_notes": "The document contains clear official seals and signatures as expected for a property_card_7_12 document. Both Talathi and Tehsildar seals are present, along with signatures."
+      }
+    ],
+    "all_issues": [
+      {
+        "issue_id": "issue_1",
+        "issue_type": "missing_witness_signatures",
+        "severity": "HIGH",
+        "field_name": "witness_signatures",
+        "expected_value": null,
+        "actual_value": null,
+        "description": "Witness signatures are missing in the sale deed.",
+        "recommendation_en": "Ensure witness signatures are present in the sale deed."
+      },
+      {
+        "issue_id": "issue_2",
+        "issue_type": "seller_owner_mismatch",
+        "severity": "CRITICAL",
+        "field_name": "seller_owner_match",
+        "expected_value": null,
+        "actual_value": null,
+        "description": "Seller in sale deed ('Sunita Joshi') does not match owner in property card ('Amit Patel').",
+        "recommendation_en": "Verify the ownership details and ensure they match across documents."
+      }
+    ],
+    "blocking_issues": [
+      "issue_2"
+    ],
+    "issues_by_severity": {
+      "CRITICAL": 1,
+      "HIGH": 1,
+      "MEDIUM": 0,
+      "LOW": 0
+    },
+    "summary_en": "The verification process has identified critical issues that require immediate attention. The seller in the sale deed does not match the owner in the property card, indicating a potential ownership conflict. Additionally, witness signatures are missing in the sale deed. These issues must be resolved before proceeding with the property transfer.",
+    "summary_mr": "सत्यापन प्रक्रियेत गंभीर समस्या आढळल्या आहेत ज्यांना तातडीने लक्ष देणे आवश्यक आहे. विक्री करारातील विक्रेता मालमत्ता कार्डवरील मालकाशी जुळत नाही, ज्यामुळे संभाव्य मालकीचा संघर्ष सूचित होतो. याव्यतिरिक्त, विक्री करारामध्ये साक्षीदारांच्या सह्या गायब आहेत. मालमत्ता हस्तांतरण सुरू ठेवण्यापूर्वी या समस्यांचे निराकरण करणे आवश्यक आहे.",
+    "summary_hi": "सत्यापन प्रक्रिया में गंभीर मुद्दे पाए गए हैं जिन्हें तत्काल ध्यान देने की आवश्यकता है। बिक्री विलेख में विक्रेता संपत्ति कार्ड में मालिक से मेल नहीं खाता है, जो संभावित स्वामित्व संघर्ष का संकेत देता है। इसके अलावा, बिक्री विलेख में गवाहों के हस्ताक्षर गायब हैं। संपत्ति हस्तांतरण के साथ आगे बढ़ने से पहले इन मुद्दों को हल किया जाना चाहिए।",
+    "whats_good": [
+      "All documents are present and readable.",
+      "PAN and Aadhaar card names match the property card owner name.",
+      "Survey number matches across sale deed and property card."
+    ],
+    "whats_missing": [
+      "Encumbrance certificate (Important)",
+      "Property tax receipt (Recommended)",
+      "NOC from society (Recommended)",
+      "Mutation entry (Recommended)"
+    ],
+    "whats_wrong": [
+      "Seller in sale deed does not match owner in property card.",
+      "Witness signatures are missing in the sale deed."
+    ],
+    "models_used": [
+      "llama-parse",
+      "gpt-4o"
+    ],
+    "reasoning_chain": [
+      "All documents were classified correctly with high confidence.",
+      "Name consistency across PAN, Aadhaar, and property card is perfect.",
+      "Survey number matches between sale deed and property card.",
+      "Critical issue: Seller in sale deed does not match owner in property card.",
+      "High issue: Witness signatures are missing in the sale deed.",
+      "Missing important document: Encumbrance certificate.",
+      "Missing recommended documents: Property tax receipt, NOC from society, mutation entry.",
+      "Decision: REJECT due to critical ownership mismatch and missing witness signatures."
+    ]
+  },
+  "EKA-2026-01-31T10:50:08.836370-1234": {
+    "verification_id": "EKA-2026-01-31T10:50:08.836370-1234",
+    "timestamp": "2026-01-31T10:50:08.836370",
+    "processing_time_ms": 22946,
+    "total_documents_processed": 4,
+    "total_files_processed": 4,
+    "decision": "REJECT",
+    "overall_confidence": 0.0,
+    "documents_present": [],
+    "documents_missing_critical": [
+      "sale_deed",
+      "aadhaar_card",
+      "pan_card"
+    ],
+    "documents_missing_important": [
+      "property_card_7_12",
+      "encumbrance_certificate"
+    ],
+    "documents_missing_recommended": [
+      "property_tax_receipt",
+      "noc_society",
+      "mutation_entry"
+    ],
+    "document_presence_details": [
+      {
+        "document_type": "unknown",
+        "is_present": true,
+        "confidence": 0.0,
+        "file_source": "doc_1_sale_deed.pdf_error",
+        "page_numbers": [],
+        "quality_score": 0.0,
+        "issues": [
+          "Processing error: [Errno 2] No such file or directory: 'C:\\\\Users\\\\91626\\\\Downloads\\\\TC_success_002\\\\sale_deed.pdf'"
+        ]
+      },
+      {
+        "document_type": "unknown",
+        "is_present": true,
+        "confidence": 0.0,
+        "file_source": "doc_2_pan.pdf_error",
+        "page_numbers": [],
+        "quality_score": 0.0,
+        "issues": [
+          "Processing error: [Errno 2] No such file or directory: 'C:\\\\Users\\\\91626\\\\Downloads\\\\TC_success_002\\\\pan.pdf'"
+        ]
+      },
+      {
+        "document_type": "unknown",
+        "is_present": true,
+        "confidence": 0.0,
+        "file_source": "doc_3_aadhaar.pdf_error",
+        "page_numbers": [],
+        "quality_score": 0.0,
+        "issues": [
+          "Processing error: [Errno 2] No such file or directory: 'C:\\\\Users\\\\91626\\\\Downloads\\\\TC_success_002\\\\aadhaar.pdf'"
+        ]
+      },
+      {
+        "document_type": "unknown",
+        "is_present": true,
+        "confidence": 0.0,
+        "file_source": "doc_4_7_12_extract.pdf_error",
+        "page_numbers": [],
+        "quality_score": 0.0,
+        "issues": [
+          "Processing error: [Errno 2] No such file or directory: 'C:\\\\Users\\\\91626\\\\Downloads\\\\TC_success_002\\\\7_12_extract.pdf'"
+        ]
+      },
+      {
+        "document_type": "sale_deed",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "aadhaar_card",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "pan_card",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "property_card_7_12",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "encumbrance_certificate",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "property_tax_receipt",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "noc_society",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "mutation_entry",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      }
+    ],
+    "document_results": [
+      {
+        "document_id": "doc_1_sale_deed.pdf_error",
+        "file_name": "doc_1_sale_deed.pdf_error",
+        "expected_type": "sale_deed",
+        "detected_type": "unknown",
+        "type_match": false,
+        "confidence_scores": {
+          "document_quality": 0.0,
+          "document_relevance": 0.0,
+          "extraction_confidence": 0.0,
+          "overall": 0.0
+        },
+        "extracted_data": {},
+        "issues": [
+          {
+            "issue_id": "issue_1",
+            "issue_type": "file_not_found",
+            "severity": "CRITICAL",
+            "field_name": "file_path",
+            "expected_value": null,
+            "actual_value": null,
+            "description": "File not found for sale deed document.",
+            "recommendation_en": "Ensure the sale deed document is uploaded correctly."
+          }
+        ]
+      },
+      {
+        "document_id": "doc_2_pan.pdf_error",
+        "file_name": "doc_2_pan.pdf_error",
+        "expected_type": "pan_card",
+        "detected_type": "unknown",
+        "type_match": false,
+        "confidence_scores": {
+          "document_quality": 0.0,
+          "document_relevance": 0.0,
+          "extraction_confidence": 0.0,
+          "overall": 0.0
+        },
+        "extracted_data": {},
+        "issues": [
+          {
+            "issue_id": "issue_2",
+            "issue_type": "file_not_found",
+            "severity": "CRITICAL",
+            "field_name": "file_path",
+            "expected_value": null,
+            "actual_value": null,
+            "description": "File not found for PAN card document.",
+            "recommendation_en": "Ensure the PAN card document is uploaded correctly."
+          }
+        ]
+      },
+      {
+        "document_id": "doc_3_aadhaar.pdf_error",
+        "file_name": "doc_3_aadhaar.pdf_error",
+        "expected_type": "aadhaar_card",
+        "detected_type": "unknown",
+        "type_match": false,
+        "confidence_scores": {
+          "document_quality": 0.0,
+          "document_relevance": 0.0,
+          "extraction_confidence": 0.0,
+          "overall": 0.0
+        },
+        "extracted_data": {},
+        "issues": [
+          {
+            "issue_id": "issue_3",
+            "issue_type": "file_not_found",
+            "severity": "CRITICAL",
+            "field_name": "file_path",
+            "expected_value": null,
+            "actual_value": null,
+            "description": "File not found for Aadhaar card document.",
+            "recommendation_en": "Ensure the Aadhaar card document is uploaded correctly."
+          }
+        ]
+      },
+      {
+        "document_id": "doc_4_7_12_extract.pdf_error",
+        "file_name": "doc_4_7_12_extract.pdf_error",
+        "expected_type": "property_card_7_12",
+        "detected_type": "unknown",
+        "type_match": false,
+        "confidence_scores": {
+          "document_quality": 0.0,
+          "document_relevance": 0.0,
+          "extraction_confidence": 0.0,
+          "overall": 0.0
+        },
+        "extracted_data": {},
+        "issues": [
+          {
+            "issue_id": "issue_4",
+            "issue_type": "file_not_found",
+            "severity": "HIGH",
+            "field_name": "file_path",
+            "expected_value": null,
+            "actual_value": null,
+            "description": "File not found for 7/12 extract document.",
+            "recommendation_en": "Ensure the 7/12 extract document is uploaded correctly."
+          }
+        ]
+      }
+    ],
+    "cross_validation_results": [],
+    "missing_documents": [
+      "sale_deed",
+      "aadhaar_card",
+      "pan_card",
+      "property_card_7_12",
+      "encumbrance_certificate",
+      "property_tax_receipt",
+      "noc_society",
+      "mutation_entry"
+    ],
+    "consistency_checks": [],
+    "name_consistency_score": 0.0,
+    "property_consistency_score": 0.0,
+    "person_profiles": [
+      {
+        "role": "buyer",
+        "names_found": {},
+        "canonical_name": "Unknown",
+        "name_consistency_score": 1.0,
+        "id_documents": {},
+        "addresses_found": {},
+        "address_consistency_score": 1.0
+      }
+    ],
+    "seal_signature_analysis": [],
+    "all_issues": [
+      {
+        "issue_id": "issue_1",
+        "issue_type": "file_not_found",
+        "severity": "CRITICAL",
+        "field_name": "file_path",
+        "expected_value": null,
+        "actual_value": null,
+        "description": "File not found for sale deed document.",
+        "recommendation_en": "Ensure the sale deed document is uploaded correctly."
+      },
+      {
+        "issue_id": "issue_2",
+        "issue_type": "file_not_found",
+        "severity": "CRITICAL",
+        "field_name": "file_path",
+        "expected_value": null,
+        "actual_value": null,
+        "description": "File not found for PAN card document.",
+        "recommendation_en": "Ensure the PAN card document is uploaded correctly."
+      },
+      {
+        "issue_id": "issue_3",
+        "issue_type": "file_not_found",
+        "severity": "CRITICAL",
+        "field_name": "file_path",
+        "expected_value": null,
+        "actual_value": null,
+        "description": "File not found for Aadhaar card document.",
+        "recommendation_en": "Ensure the Aadhaar card document is uploaded correctly."
+      },
+      {
+        "issue_id": "issue_4",
+        "issue_type": "file_not_found",
+        "severity": "HIGH",
+        "field_name": "file_path",
+        "expected_value": null,
+        "actual_value": null,
+        "description": "File not found for 7/12 extract document.",
+        "recommendation_en": "Ensure the 7/12 extract document is uploaded correctly."
+      }
+    ],
+    "blocking_issues": [
+      "issue_1",
+      "issue_2",
+      "issue_3"
+    ],
+    "issues_by_severity": {
+      "CRITICAL": 3,
+      "HIGH": 1,
+      "MEDIUM": 0,
+      "LOW": 0
+    },
+    "summary_en": "Verification failed due to missing critical documents: sale deed, Aadhaar card, and PAN card. Please upload the required documents correctly.",
+    "summary_mr": "महत्त्वाची कागदपत्रे गहाळ असल्यामुळे पडताळणी अयशस्वी: विक्री कागदपत्र, आधार कार्ड आणि पॅन कार्ड. कृपया आवश्यक कागदपत्रे योग्यरित्या अपलोड करा.",
+    "summary_hi": "महत्वपूर्ण दस्तावेजों की कमी के कारण सत्यापन विफल: बिक्री विलेख, आधार कार्ड और पैन कार्ड। कृपया आवश्यक दस्तावेज सही ढंग से अपलोड करें।",
+    "whats_good": [],
+    "whats_missing": [
+      "sale_deed (Critical)",
+      "aadhaar_card (Critical)",
+      "pan_card (Critical)",
+      "property_card_7_12 (Important)",
+      "encumbrance_certificate (Important)",
+      "property_tax_receipt (Recommended)",
+      "noc_society (Recommended)",
+      "mutation_entry (Recommended)"
+    ],
+    "whats_wrong": [
+      "File not found for sale deed document.",
+      "File not found for PAN card document.",
+      "File not found for Aadhaar card document.",
+      "File not found for 7/12 extract document."
+    ],
+    "models_used": [
+      "llama-parse",
+      "gpt-4o"
+    ],
+    "reasoning_chain": [
+      "All critical documents are missing, leading to an automatic rejection.",
+      "No documents were processed successfully due to file not found errors.",
+      "The decision is REJECT due to missing critical documents and inability to verify any information."
+    ]
+  },
+  "EKA-2026-01-31T10:50:34.156648-1234": {
+    "verification_id": "EKA-2026-01-31T10:50:34.156648-1234",
+    "timestamp": "2026-01-31T10:50:34.156648",
+    "processing_time_ms": 21253,
+    "total_documents_processed": 4,
+    "total_files_processed": 4,
+    "decision": "REJECT",
+    "overall_confidence": 0.0,
+    "documents_present": [],
+    "documents_missing_critical": [
+      "sale_deed",
+      "aadhaar_card",
+      "pan_card"
+    ],
+    "documents_missing_important": [
+      "property_card_7_12",
+      "encumbrance_certificate"
+    ],
+    "documents_missing_recommended": [
+      "property_tax_receipt",
+      "noc_society",
+      "mutation_entry"
+    ],
+    "document_presence_details": [
+      {
+        "document_type": "unknown",
+        "is_present": true,
+        "confidence": 0.0,
+        "file_source": "doc_1_sale_deed.pdf_error",
+        "page_numbers": [],
+        "quality_score": 0.0,
+        "issues": [
+          "Processing error: [Errno 2] No such file or directory: 'C:\\\\Users\\\\91626\\\\Downloads\\\\TC_success_002\\\\sale_deed.pdf'"
+        ]
+      },
+      {
+        "document_type": "unknown",
+        "is_present": true,
+        "confidence": 0.0,
+        "file_source": "doc_2_pan.pdf_error",
+        "page_numbers": [],
+        "quality_score": 0.0,
+        "issues": [
+          "Processing error: [Errno 2] No such file or directory: 'C:\\\\Users\\\\91626\\\\Downloads\\\\TC_success_002\\\\pan.pdf'"
+        ]
+      },
+      {
+        "document_type": "unknown",
+        "is_present": true,
+        "confidence": 0.0,
+        "file_source": "doc_3_aadhaar.pdf_error",
+        "page_numbers": [],
+        "quality_score": 0.0,
+        "issues": [
+          "Processing error: [Errno 2] No such file or directory: 'C:\\\\Users\\\\91626\\\\Downloads\\\\TC_success_002\\\\aadhaar.pdf'"
+        ]
+      },
+      {
+        "document_type": "unknown",
+        "is_present": true,
+        "confidence": 0.0,
+        "file_source": "doc_4_7_12_extract.pdf_error",
+        "page_numbers": [],
+        "quality_score": 0.0,
+        "issues": [
+          "Processing error: [Errno 2] No such file or directory: 'C:\\\\Users\\\\91626\\\\Downloads\\\\TC_success_002\\\\7_12_extract.pdf'"
+        ]
+      },
+      {
+        "document_type": "sale_deed",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "aadhaar_card",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "pan_card",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "property_card_7_12",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "encumbrance_certificate",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "property_tax_receipt",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "noc_society",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "mutation_entry",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      }
+    ],
+    "document_results": [
+      {
+        "document_id": "doc_1_sale_deed.pdf_error",
+        "file_name": "doc_1_sale_deed.pdf_error",
+        "expected_type": "sale_deed",
+        "detected_type": "unknown",
+        "type_match": false,
+        "confidence_scores": {
+          "document_quality": 0.0,
+          "document_relevance": 0.0,
+          "extraction_confidence": 0.0,
+          "overall": 0.0
+        },
+        "extracted_data": {},
+        "issues": [
+          {
+            "issue_id": "issue_1",
+            "issue_type": "file_not_found",
+            "severity": "CRITICAL",
+            "field_name": "file_path",
+            "expected_value": null,
+            "actual_value": null,
+            "description": "File not found for sale deed document.",
+            "recommendation_en": "Ensure the sale deed document is uploaded correctly."
+          }
+        ]
+      },
+      {
+        "document_id": "doc_2_pan.pdf_error",
+        "file_name": "doc_2_pan.pdf_error",
+        "expected_type": "pan_card",
+        "detected_type": "unknown",
+        "type_match": false,
+        "confidence_scores": {
+          "document_quality": 0.0,
+          "document_relevance": 0.0,
+          "extraction_confidence": 0.0,
+          "overall": 0.0
+        },
+        "extracted_data": {},
+        "issues": [
+          {
+            "issue_id": "issue_2",
+            "issue_type": "file_not_found",
+            "severity": "CRITICAL",
+            "field_name": "file_path",
+            "expected_value": null,
+            "actual_value": null,
+            "description": "File not found for PAN card document.",
+            "recommendation_en": "Ensure the PAN card document is uploaded correctly."
+          }
+        ]
+      },
+      {
+        "document_id": "doc_3_aadhaar.pdf_error",
+        "file_name": "doc_3_aadhaar.pdf_error",
+        "expected_type": "aadhaar_card",
+        "detected_type": "unknown",
+        "type_match": false,
+        "confidence_scores": {
+          "document_quality": 0.0,
+          "document_relevance": 0.0,
+          "extraction_confidence": 0.0,
+          "overall": 0.0
+        },
+        "extracted_data": {},
+        "issues": [
+          {
+            "issue_id": "issue_3",
+            "issue_type": "file_not_found",
+            "severity": "CRITICAL",
+            "field_name": "file_path",
+            "expected_value": null,
+            "actual_value": null,
+            "description": "File not found for Aadhaar card document.",
+            "recommendation_en": "Ensure the Aadhaar card document is uploaded correctly."
+          }
+        ]
+      },
+      {
+        "document_id": "doc_4_7_12_extract.pdf_error",
+        "file_name": "doc_4_7_12_extract.pdf_error",
+        "expected_type": "property_card_7_12",
+        "detected_type": "unknown",
+        "type_match": false,
+        "confidence_scores": {
+          "document_quality": 0.0,
+          "document_relevance": 0.0,
+          "extraction_confidence": 0.0,
+          "overall": 0.0
+        },
+        "extracted_data": {},
+        "issues": [
+          {
+            "issue_id": "issue_4",
+            "issue_type": "file_not_found",
+            "severity": "HIGH",
+            "field_name": "file_path",
+            "expected_value": null,
+            "actual_value": null,
+            "description": "File not found for 7/12 extract document.",
+            "recommendation_en": "Ensure the 7/12 extract document is uploaded correctly."
+          }
+        ]
+      }
+    ],
+    "cross_validation_results": [],
+    "missing_documents": [
+      "sale_deed",
+      "aadhaar_card",
+      "pan_card",
+      "property_card_7_12",
+      "encumbrance_certificate",
+      "property_tax_receipt",
+      "noc_society",
+      "mutation_entry"
+    ],
+    "consistency_checks": [],
+    "name_consistency_score": 0.0,
+    "property_consistency_score": 0.0,
+    "person_profiles": [
+      {
+        "role": "buyer",
+        "names_found": {},
+        "canonical_name": "Unknown",
+        "name_consistency_score": 1.0,
+        "id_documents": {},
+        "addresses_found": {},
+        "address_consistency_score": 1.0
+      }
+    ],
+    "seal_signature_analysis": [],
+    "all_issues": [
+      {
+        "issue_id": "issue_1",
+        "issue_type": "file_not_found",
+        "severity": "CRITICAL",
+        "field_name": "file_path",
+        "expected_value": null,
+        "actual_value": null,
+        "description": "File not found for sale deed document.",
+        "recommendation_en": "Ensure the sale deed document is uploaded correctly."
+      },
+      {
+        "issue_id": "issue_2",
+        "issue_type": "file_not_found",
+        "severity": "CRITICAL",
+        "field_name": "file_path",
+        "expected_value": null,
+        "actual_value": null,
+        "description": "File not found for PAN card document.",
+        "recommendation_en": "Ensure the PAN card document is uploaded correctly."
+      },
+      {
+        "issue_id": "issue_3",
+        "issue_type": "file_not_found",
+        "severity": "CRITICAL",
+        "field_name": "file_path",
+        "expected_value": null,
+        "actual_value": null,
+        "description": "File not found for Aadhaar card document.",
+        "recommendation_en": "Ensure the Aadhaar card document is uploaded correctly."
+      },
+      {
+        "issue_id": "issue_4",
+        "issue_type": "file_not_found",
+        "severity": "HIGH",
+        "field_name": "file_path",
+        "expected_value": null,
+        "actual_value": null,
+        "description": "File not found for 7/12 extract document.",
+        "recommendation_en": "Ensure the 7/12 extract document is uploaded correctly."
+      }
+    ],
+    "blocking_issues": [
+      "issue_1",
+      "issue_2",
+      "issue_3"
+    ],
+    "issues_by_severity": {
+      "CRITICAL": 3,
+      "HIGH": 1,
+      "MEDIUM": 0,
+      "LOW": 0
+    },
+    "summary_en": "Verification failed due to missing critical documents: sale deed, Aadhaar card, and PAN card. Please upload the required documents and try again.",
+    "summary_mr": "महत्त्वाची कागदपत्रे गहाळ असल्यामुळे पडताळणी अयशस्वी: विक्री कागदपत्र, आधार कार्ड आणि पॅन कार्ड. कृपया आवश्यक कागदपत्रे अपलोड करा आणि पुन्हा प्रयत्न करा.",
+    "summary_hi": "महत्वपूर्ण दस्तावेजों की कमी के कारण सत्यापन विफल: बिक्री विलेख, आधार कार्ड और पैन कार्ड। कृपया आवश्यक दस्तावेज अपलोड करें और पुनः प्रयास करें।",
+    "whats_good": [],
+    "whats_missing": [
+      "sale_deed (Critical)",
+      "aadhaar_card (Critical)",
+      "pan_card (Critical)",
+      "property_card_7_12 (Important)",
+      "encumbrance_certificate (Important)",
+      "property_tax_receipt (Recommended)",
+      "noc_society (Recommended)",
+      "mutation_entry (Recommended)"
+    ],
+    "whats_wrong": [
+      "File not found for sale deed document.",
+      "File not found for PAN card document.",
+      "File not found for Aadhaar card document.",
+      "File not found for 7/12 extract document."
+    ],
+    "models_used": [
+      "llama-parse",
+      "gpt-4o"
+    ],
+    "reasoning_chain": [
+      "All documents failed to process due to file not found errors.",
+      "Critical documents such as sale deed, Aadhaar card, and PAN card are missing.",
+      "Verification cannot proceed without these critical documents.",
+      "Decision: REJECT due to missing critical documents and file errors."
+    ]
+  },
+  "EKA-2026-01-31T10:52:43.616531-1234": {
+    "verification_id": "EKA-2026-01-31T10:52:43.616531-1234",
+    "timestamp": "2026-01-31T10:52:43.616531",
+    "processing_time_ms": 110620,
+    "total_documents_processed": 4,
+    "total_files_processed": 4,
+    "decision": "MANUAL_REVIEW",
+    "overall_confidence": 0.95,
+    "documents_present": [
+      "sale_deed",
+      "pan_card",
+      "aadhaar_card",
+      "property_card_7_12"
+    ],
+    "documents_missing_critical": [],
+    "documents_missing_important": [
+      "encumbrance_certificate"
+    ],
+    "documents_missing_recommended": [
+      "property_tax_receipt",
+      "noc_society",
+      "mutation_entry"
+    ],
+    "document_presence_details": [
+      {
+        "document_type": "sale_deed",
+        "is_present": true,
+        "confidence": 0.95,
+        "file_source": "doc_1_sale_deed_pages_1-1",
+        "page_numbers": [
+          1
+        ],
+        "quality_score": 0.95,
+        "issues": []
+      },
+      {
+        "document_type": "pan_card",
+        "is_present": true,
+        "confidence": 1.0,
+        "file_source": "doc_2_pan_card_pages_1-1",
+        "page_numbers": [
+          1
+        ],
+        "quality_score": 1.0,
+        "issues": []
+      },
+      {
+        "document_type": "aadhaar_card",
+        "is_present": true,
+        "confidence": 0.95,
+        "file_source": "doc_3_aadhaar_card_pages_1-1",
+        "page_numbers": [
+          1
+        ],
+        "quality_score": 0.95,
+        "issues": []
+      },
+      {
+        "document_type": "property_card_7_12",
+        "is_present": true,
+        "confidence": 0.95,
+        "file_source": "doc_4_property_card_7_12_pages_1-1",
+        "page_numbers": [
+          1
+        ],
+        "quality_score": 0.95,
+        "issues": []
+      },
+      {
+        "document_type": "encumbrance_certificate",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "property_tax_receipt",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "noc_society",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "mutation_entry",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      }
+    ],
+    "document_results": [
+      {
+        "document_id": "doc_1_sale_deed_pages_1-1",
+        "file_name": "doc_1_sale_deed_pages_1-1",
+        "expected_type": "sale_deed",
+        "detected_type": "sale_deed",
+        "type_match": true,
+        "confidence_scores": {
+          "document_quality": 0.95,
+          "document_relevance": 0.95,
+          "extraction_confidence": 0.95,
+          "overall": 0.95
+        },
+        "extracted_data": {},
+        "issues": [
+          {
+            "issue_id": "issue_1",
+            "issue_type": "missing_seal",
+            "severity": "MEDIUM",
+            "field_name": "witness_signatures",
+            "expected_value": null,
+            "actual_value": null,
+            "description": "Witness signatures are missing from the sale deed.",
+            "recommendation_en": "Ensure witness signatures are present on the sale deed."
+          }
+        ]
+      },
+      {
+        "document_id": "doc_2_pan_card_pages_1-1",
+        "file_name": "doc_2_pan_card_pages_1-1",
+        "expected_type": "pan_card",
+        "detected_type": "pan_card",
+        "type_match": true,
+        "confidence_scores": {
+          "document_quality": 1.0,
+          "document_relevance": 1.0,
+          "extraction_confidence": 1.0,
+          "overall": 1.0
+        },
+        "extracted_data": {},
+        "issues": []
+      },
+      {
+        "document_id": "doc_3_aadhaar_card_pages_1-1",
+        "file_name": "doc_3_aadhaar_card_pages_1-1",
+        "expected_type": "aadhaar_card",
+        "detected_type": "aadhaar_card",
+        "type_match": true,
+        "confidence_scores": {
+          "document_quality": 0.95,
+          "document_relevance": 0.95,
+          "extraction_confidence": 0.95,
+          "overall": 0.95
+        },
+        "extracted_data": {},
+        "issues": []
+      },
+      {
+        "document_id": "doc_4_property_card_7_12_pages_1-1",
+        "file_name": "doc_4_property_card_7_12_pages_1-1",
+        "expected_type": "property_card_7_12",
+        "detected_type": "property_card_7_12",
+        "type_match": true,
+        "confidence_scores": {
+          "document_quality": 0.95,
+          "document_relevance": 0.95,
+          "extraction_confidence": 0.95,
+          "overall": 0.95
+        },
+        "extracted_data": {},
+        "issues": []
+      }
+    ],
+    "cross_validation_results": [
+      {
+        "validation_type": "buyer_seller_chain",
+        "documents_compared": [
+          "sale_deed",
+          "property_card_7_12"
+        ],
+        "is_consistent": false,
+        "issue": {
+          "issue_id": "issue_2",
+          "issue_type": "seller_owner_mismatch",
+          "severity": "CRITICAL",
+          "field_name": "seller_owner_match",
+          "expected_value": null,
+          "actual_value": null,
+          "description": "Seller in sale deed ('Mahesh Kulkarni') does not match owner in property card ('Priya Deshmukh')",
+          "recommendation_en": "Verify the ownership details and ensure the seller matches the property card owner."
+        }
+      },
+      {
+        "validation_type": "name_match",
+        "documents_compared": [
+          "pan_card",
+          "property_card_7_12"
+        ],
+        "is_consistent": true,
+        "issue": null
+      },
+      {
+        "validation_type": "name_match",
+        "documents_compared": [
+          "aadhaar_card",
+          "property_card_7_12"
+        ],
+        "is_consistent": true,
+        "issue": null
+      },
+      {
+        "validation_type": "survey_number_match",
+        "documents_compared": [
+          "sale_deed",
+          "property_card_7_12"
+        ],
+        "is_consistent": true,
+        "issue": null
+      }
+    ],
+    "missing_documents": [
+      "encumbrance_certificate",
+      "property_tax_receipt",
+      "noc_society",
+      "mutation_entry"
+    ],
+    "consistency_checks": [
+      {
+        "check_type": "name_match",
+        "documents_involved": [
+          "doc_2_pan_card_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "field_name": "name",
+        "values_compared": {
+          "doc_2_pan_card_pages_1-1::name": "PRIYA DESHMUKH",
+          "doc_4_property_card_7_12_pages_1-1::owner": "Priya Deshmukh"
+        },
+        "is_consistent": true,
+        "similarity_score": 1.0,
+        "issue_description": null,
+        "severity": null
+      },
+      {
+        "check_type": "name_match",
+        "documents_involved": [
+          "doc_3_aadhaar_card_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "field_name": "name",
+        "values_compared": {
+          "doc_3_aadhaar_card_pages_1-1::name": "Priya Deshmukh",
+          "doc_4_property_card_7_12_pages_1-1::owner": "Priya Deshmukh"
+        },
+        "is_consistent": true,
+        "similarity_score": 1.0,
+        "issue_description": null,
+        "severity": null
+      },
+      {
+        "check_type": "survey_number_match",
+        "documents_involved": [
+          "doc_1_sale_deed_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "field_name": "survey_number",
+        "values_compared": {
+          "doc_1_sale_deed_pages_1-1": "456/8",
+          "doc_4_property_card_7_12_pages_1-1": "456/8"
+        },
+        "is_consistent": true,
+        "similarity_score": 1.0,
+        "issue_description": null,
+        "severity": null
+      },
+      {
+        "check_type": "buyer_seller_chain",
+        "documents_involved": [
+          "doc_1_sale_deed_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "field_name": "seller_owner_match",
+        "values_compared": {
+          "seller": "Mahesh Kulkarni",
+          "owner": "Priya Deshmukh"
+        },
+        "is_consistent": false,
+        "similarity_score": 0.3448275862068966,
+        "issue_description": "Seller in sale deed ('Mahesh Kulkarni') does not match owner in property card ('Priya Deshmukh')",
+        "severity": "CRITICAL"
+      }
+    ],
+    "name_consistency_score": 1.0,
+    "property_consistency_score": 1.0,
+    "person_profiles": [
+      {
+        "role": "buyer",
+        "names_found": {
+          "doc_1_sale_deed_pages_1-1": "Priya Deshmukh",
+          "doc_2_pan_card_pages_1-1": "PRIYA DESHMUKH",
+          "doc_3_aadhaar_card_pages_1-1": "Priya Deshmukh"
+        },
+        "canonical_name": "Priya Deshmukh",
+        "name_consistency_score": 1.0,
+        "id_documents": {
+          "pan": "DFRPD5678M",
+          "aadhaar": "XXXX-XXXX-8765"
+        },
+        "addresses_found": {
+          "doc_3_aadhaar_card_pages_1-1": "Apartment 501, Green Valley Complex, Kharadi, Pune - 411014"
+        },
+        "address_consistency_score": 1.0
+      },
+      {
+        "role": "seller",
+        "names_found": {
+          "doc_1_sale_deed_pages_1-1": "Mahesh Kulkarni"
+        },
+        "canonical_name": "Mahesh Kulkarni",
+        "name_consistency_score": 1.0,
+        "id_documents": {},
+        "addresses_found": {},
+        "address_consistency_score": 1.0
+      },
+      {
+        "role": "owner",
+        "names_found": {
+          "doc_4_property_card_7_12_pages_1-1": "Priya Deshmukh"
+        },
+        "canonical_name": "Priya Deshmukh",
+        "name_consistency_score": 1.0,
+        "id_documents": {},
+        "addresses_found": {},
+        "address_consistency_score": 1.0
+      }
+    ],
+    "seal_signature_analysis": [
+      {
+        "document_type": "sale_deed",
+        "has_official_seal": true,
+        "seal_quality": "clear",
+        "has_signature": true,
+        "signature_count": 2,
+        "expected_seals": [
+          "Sub-registrar seal",
+          "revenue stamps",
+          "witness signatures"
+        ],
+        "missing_seals": [
+          "witness signatures"
+        ],
+        "verification_notes": "The document contains a clear Sub-registrar seal and signatures from both parties. However, witness signatures are missing."
+      },
+      {
+        "document_type": "property_card_7_12",
+        "has_official_seal": true,
+        "seal_quality": "clear",
+        "has_signature": true,
+        "signature_count": 2,
+        "expected_seals": [
+          "Talathi seal/signature",
+          "Tehsildar seal"
+        ],
+        "missing_seals": [],
+        "verification_notes": "The document contains clear official seals and signatures as expected for a property_card_7_12 document. Both Talathi and Tehsildar seals are present, along with the necessary signatures."
+      }
+    ],
+    "all_issues": [
+      {
+        "issue_id": "issue_1",
+        "issue_type": "missing_seal",
+        "severity": "MEDIUM",
+        "field_name": "witness_signatures",
+        "expected_value": null,
+        "actual_value": null,
+        "description": "Witness signatures are missing from the sale deed.",
+        "recommendation_en": "Ensure witness signatures are present on the sale deed."
+      },
+      {
+        "issue_id": "issue_2",
+        "issue_type": "seller_owner_mismatch",
+        "severity": "CRITICAL",
+        "field_name": "seller_owner_match",
+        "expected_value": null,
+        "actual_value": null,
+        "description": "Seller in sale deed ('Mahesh Kulkarni') does not match owner in property card ('Priya Deshmukh')",
+        "recommendation_en": "Verify the ownership details and ensure the seller matches the property card owner."
+      }
+    ],
+    "blocking_issues": [
+      "issue_2"
+    ],
+    "issues_by_severity": {
+      "CRITICAL": 1,
+      "HIGH": 0,
+      "MEDIUM": 1,
+      "LOW": 0
+    },
+    "summary_en": "The document verification requires manual review due to a critical mismatch between the seller in the sale deed and the owner in the property card. Additionally, witness signatures are missing from the sale deed. Important and recommended documents are also missing.",
+    "summary_mr": "दस्तऐवज पडताळणीसाठी विक्री करारातील विक्रेता आणि मालमत्ता कार्डवरील मालक यांच्यातील गंभीर विसंगतीमुळे मॅन्युअल पुनरावलोकन आवश्यक आहे. याव्यतिरिक्त, विक्री करारावर साक्षीदारांच्या सह्या गायब आहेत. महत्त्वाचे आणि शिफारस केलेले दस्तऐवज देखील गायब आहेत.",
+    "summary_hi": "दस्तावेज़ सत्यापन के लिए मैन्युअल समीक्षा की आवश्यकता है क्योंकि बिक्री विलेख में विक्रेता और संपत्ति कार्ड में मालिक के बीच गंभीर असंगति है। इसके अलावा, बिक्री विलेख से गवाहों के हस्ताक्षर गायब हैं। महत्वपूर्ण और अनुशंसित दस्तावेज भी गायब हैं।",
+    "whats_good": [
+      "All documents are readable and correctly classified.",
+      "Name consistency across documents is perfect.",
+      "Survey number matches between sale deed and property card."
+    ],
+    "whats_missing": [
+      "Important document: encumbrance_certificate",
+      "Recommended documents: property_tax_receipt, noc_society, mutation_entry"
+    ],
+    "whats_wrong": [
+      "Seller in sale deed does not match owner in property card.",
+      "Witness signatures are missing from the sale deed."
+    ],
+    "models_used": [
+      "llama-parse",
+      "gpt-4o"
+    ],
+    "reasoning_chain": [
+      "All documents were processed and classified correctly with high confidence.",
+      "Name consistency across documents is perfect, indicating no issues with identity verification.",
+      "A critical issue was found: the seller in the sale deed does not match the owner in the property card, which is a major inconsistency.",
+      "Witness signatures are missing from the sale deed, which is a medium severity issue.",
+      "Important and recommended documents are missing, which could affect the completeness of the verification.",
+      "Due to the critical mismatch and missing documents, a manual review is recommended."
+    ]
+  },
+  "EKA-2026-01-31T11:01:59.457474-1234": {
+    "verification_id": "EKA-2026-01-31T11:01:59.457474-1234",
+    "timestamp": "2026-01-31T11:01:59.457474",
+    "processing_time_ms": 110201,
+    "total_documents_processed": 4,
+    "total_files_processed": 4,
+    "decision": "MANUAL_REVIEW",
+    "overall_confidence": 0.95,
+    "documents_present": [
+      "sale_deed",
+      "pan_card",
+      "aadhaar_card",
+      "property_card_7_12"
+    ],
+    "documents_missing_critical": [],
+    "documents_missing_important": [
+      "encumbrance_certificate"
+    ],
+    "documents_missing_recommended": [
+      "property_tax_receipt",
+      "noc_society",
+      "mutation_entry"
+    ],
+    "document_presence_details": [
+      {
+        "document_type": "sale_deed",
+        "is_present": true,
+        "confidence": 0.95,
+        "file_source": "doc_1_sale_deed_pages_1-1",
+        "page_numbers": [
+          1
+        ],
+        "quality_score": 0.95,
+        "issues": []
+      },
+      {
+        "document_type": "pan_card",
+        "is_present": true,
+        "confidence": 1.0,
+        "file_source": "doc_2_pan_card_pages_1-1",
+        "page_numbers": [
+          1
+        ],
+        "quality_score": 1.0,
+        "issues": []
+      },
+      {
+        "document_type": "aadhaar_card",
+        "is_present": true,
+        "confidence": 1.0,
+        "file_source": "doc_3_aadhaar_card_pages_1-1",
+        "page_numbers": [
+          1
+        ],
+        "quality_score": 1.0,
+        "issues": []
+      },
+      {
+        "document_type": "property_card_7_12",
+        "is_present": true,
+        "confidence": 0.95,
+        "file_source": "doc_4_property_card_7_12_pages_1-1",
+        "page_numbers": [
+          1
+        ],
+        "quality_score": 0.95,
+        "issues": []
+      },
+      {
+        "document_type": "encumbrance_certificate",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "property_tax_receipt",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "noc_society",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "mutation_entry",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      }
+    ],
+    "document_results": [
+      {
+        "document_id": "doc_1_sale_deed_pages_1-1",
+        "file_name": "doc_1_sale_deed_pages_1-1",
+        "expected_type": "sale_deed",
+        "detected_type": "sale_deed",
+        "type_match": true,
+        "confidence_scores": {
+          "document_quality": 0.95,
+          "document_relevance": 0.95,
+          "extraction_confidence": 0.95,
+          "overall": 0.95
+        },
+        "extracted_data": {},
+        "issues": [
+          {
+            "issue_id": "issue_1",
+            "issue_type": "missing_seal",
+            "severity": "HIGH",
+            "field_name": "witness_signatures",
+            "expected_value": null,
+            "actual_value": null,
+            "description": "Witness signatures are missing in the sale deed.",
+            "recommendation_en": "Ensure witness signatures are present in the sale deed."
+          }
+        ]
+      },
+      {
+        "document_id": "doc_2_pan_card_pages_1-1",
+        "file_name": "doc_2_pan_card_pages_1-1",
+        "expected_type": "pan_card",
+        "detected_type": "pan_card",
+        "type_match": true,
+        "confidence_scores": {
+          "document_quality": 1.0,
+          "document_relevance": 1.0,
+          "extraction_confidence": 1.0,
+          "overall": 1.0
+        },
+        "extracted_data": {},
+        "issues": []
+      },
+      {
+        "document_id": "doc_3_aadhaar_card_pages_1-1",
+        "file_name": "doc_3_aadhaar_card_pages_1-1",
+        "expected_type": "aadhaar_card",
+        "detected_type": "aadhaar_card",
+        "type_match": true,
+        "confidence_scores": {
+          "document_quality": 1.0,
+          "document_relevance": 1.0,
+          "extraction_confidence": 1.0,
+          "overall": 1.0
+        },
+        "extracted_data": {},
+        "issues": []
+      },
+      {
+        "document_id": "doc_4_property_card_7_12_pages_1-1",
+        "file_name": "doc_4_property_card_7_12_pages_1-1",
+        "expected_type": "property_card_7_12",
+        "detected_type": "property_card_7_12",
+        "type_match": true,
+        "confidence_scores": {
+          "document_quality": 0.95,
+          "document_relevance": 0.95,
+          "extraction_confidence": 0.95,
+          "overall": 0.95
+        },
+        "extracted_data": {},
+        "issues": [
+          {
+            "issue_id": "issue_2",
+            "issue_type": "missing_seal",
+            "severity": "HIGH",
+            "field_name": "Tehsildar_seal",
+            "expected_value": null,
+            "actual_value": null,
+            "description": "Tehsildar seal is missing in the property card.",
+            "recommendation_en": "Ensure Tehsildar seal is present in the property card."
+          }
+        ]
+      }
+    ],
+    "cross_validation_results": [
+      {
+        "validation_type": "buyer_seller_chain",
+        "documents_compared": [
+          "sale_deed",
+          "property_card_7_12"
+        ],
+        "is_consistent": false,
+        "issue": {
+          "issue_id": "issue_3",
+          "issue_type": "seller_owner_mismatch",
+          "severity": "CRITICAL",
+          "field_name": "seller_owner_match",
+          "expected_value": null,
+          "actual_value": null,
+          "description": "Seller in sale deed ('Mahesh Kulkarni') does not match owner in property card ('Priya Deshmukh')",
+          "recommendation_en": "Verify the ownership details and ensure the seller matches the owner in the property card."
+        }
+      },
+      {
+        "validation_type": "name_match",
+        "documents_compared": [
+          "pan_card",
+          "property_card_7_12"
+        ],
+        "is_consistent": true,
+        "issue": null
+      },
+      {
+        "validation_type": "name_match",
+        "documents_compared": [
+          "aadhaar_card",
+          "property_card_7_12"
+        ],
+        "is_consistent": true,
+        "issue": null
+      },
+      {
+        "validation_type": "survey_number_match",
+        "documents_compared": [
+          "sale_deed",
+          "property_card_7_12"
+        ],
+        "is_consistent": true,
+        "issue": null
+      }
+    ],
+    "missing_documents": [
+      "encumbrance_certificate",
+      "property_tax_receipt",
+      "noc_society",
+      "mutation_entry"
+    ],
+    "consistency_checks": [
+      {
+        "check_type": "name_match",
+        "documents_involved": [
+          "doc_2_pan_card_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "field_name": "name",
+        "values_compared": {
+          "doc_2_pan_card_pages_1-1::name": "PRIYA DESHMUKH",
+          "doc_4_property_card_7_12_pages_1-1::owner": "Priya Deshmukh"
+        },
+        "is_consistent": true,
+        "similarity_score": 1.0,
+        "issue_description": null,
+        "severity": null
+      },
+      {
+        "check_type": "name_match",
+        "documents_involved": [
+          "doc_3_aadhaar_card_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "field_name": "name",
+        "values_compared": {
+          "doc_3_aadhaar_card_pages_1-1::name": "Priya Deshmukh",
+          "doc_4_property_card_7_12_pages_1-1::owner": "Priya Deshmukh"
+        },
+        "is_consistent": true,
+        "similarity_score": 1.0,
+        "issue_description": null,
+        "severity": null
+      },
+      {
+        "check_type": "survey_number_match",
+        "documents_involved": [
+          "doc_1_sale_deed_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "field_name": "survey_number",
+        "values_compared": {
+          "doc_1_sale_deed_pages_1-1": "456/8",
+          "doc_4_property_card_7_12_pages_1-1": "456/8"
+        },
+        "is_consistent": true,
+        "similarity_score": 1.0,
+        "issue_description": null,
+        "severity": null
+      },
+      {
+        "check_type": "buyer_seller_chain",
+        "documents_involved": [
+          "doc_1_sale_deed_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "field_name": "seller_owner_match",
+        "values_compared": {
+          "seller": "Mahesh Kulkarni",
+          "owner": "Priya Deshmukh"
+        },
+        "is_consistent": false,
+        "similarity_score": 0.3448275862068966,
+        "issue_description": "Seller in sale deed ('Mahesh Kulkarni') does not match owner in property card ('Priya Deshmukh')",
+        "severity": "CRITICAL"
+      }
+    ],
+    "name_consistency_score": 1.0,
+    "property_consistency_score": 1.0,
+    "person_profiles": [
+      {
+        "role": "buyer",
+        "names_found": {
+          "doc_1_sale_deed_pages_1-1": "Priya Deshmukh",
+          "doc_2_pan_card_pages_1-1": "PRIYA DESHMUKH",
+          "doc_3_aadhaar_card_pages_1-1": "Priya Deshmukh"
+        },
+        "canonical_name": "Priya Deshmukh",
+        "name_consistency_score": 1.0,
+        "id_documents": {
+          "pan": "DFRPD5678M",
+          "aadhaar": "XXXX-XXXX-8765"
+        },
+        "addresses_found": {
+          "doc_3_aadhaar_card_pages_1-1": "Apartment 501, Green Valley Complex, Kharadi, Pune - 411014"
+        },
+        "address_consistency_score": 1.0
+      },
+      {
+        "role": "seller",
+        "names_found": {
+          "doc_1_sale_deed_pages_1-1": "Mahesh Kulkarni"
+        },
+        "canonical_name": "Mahesh Kulkarni",
+        "name_consistency_score": 1.0,
+        "id_documents": {},
+        "addresses_found": {},
+        "address_consistency_score": 1.0
+      },
+      {
+        "role": "owner",
+        "names_found": {
+          "doc_4_property_card_7_12_pages_1-1": "Priya Deshmukh"
+        },
+        "canonical_name": "Priya Deshmukh",
+        "name_consistency_score": 1.0,
+        "id_documents": {},
+        "addresses_found": {},
+        "address_consistency_score": 1.0
+      }
+    ],
+    "seal_signature_analysis": [
+      {
+        "document_type": "sale_deed",
+        "has_official_seal": true,
+        "seal_quality": "clear",
+        "has_signature": true,
+        "signature_count": 2,
+        "expected_seals": [
+          "Sub-registrar seal",
+          "revenue stamps",
+          "witness signatures"
+        ],
+        "missing_seals": [
+          "witness signatures"
+        ],
+        "verification_notes": "The document contains a clear Sub-registrar seal and signatures from both parties. However, witness signatures are missing."
+      },
+      {
+        "document_type": "property_card_7_12",
+        "has_official_seal": true,
+        "seal_quality": "clear",
+        "has_signature": true,
+        "signature_count": 1,
+        "expected_seals": [
+          "Talathi seal/signature",
+          "Tehsildar seal"
+        ],
+        "missing_seals": [
+          "Tehsildar seal"
+        ],
+        "verification_notes": "The document contains a clear Talathi seal and signature. However, the Tehsildar seal is missing, which is expected for this document type."
+      }
+    ],
+    "all_issues": [
+      {
+        "issue_id": "issue_1",
+        "issue_type": "missing_seal",
+        "severity": "HIGH",
+        "field_name": "witness_signatures",
+        "expected_value": null,
+        "actual_value": null,
+        "description": "Witness signatures are missing in the sale deed.",
+        "recommendation_en": "Ensure witness signatures are present in the sale deed."
+      },
+      {
+        "issue_id": "issue_2",
+        "issue_type": "missing_seal",
+        "severity": "HIGH",
+        "field_name": "Tehsildar_seal",
+        "expected_value": null,
+        "actual_value": null,
+        "description": "Tehsildar seal is missing in the property card.",
+        "recommendation_en": "Ensure Tehsildar seal is present in the property card."
+      },
+      {
+        "issue_id": "issue_3",
+        "issue_type": "seller_owner_mismatch",
+        "severity": "CRITICAL",
+        "field_name": "seller_owner_match",
+        "expected_value": null,
+        "actual_value": null,
+        "description": "Seller in sale deed ('Mahesh Kulkarni') does not match owner in property card ('Priya Deshmukh')",
+        "recommendation_en": "Verify the ownership details and ensure the seller matches the owner in the property card."
+      }
+    ],
+    "blocking_issues": [
+      "issue_3"
+    ],
+    "issues_by_severity": {
+      "CRITICAL": 1,
+      "HIGH": 2,
+      "MEDIUM": 0,
+      "LOW": 0
+    },
+    "summary_en": "The document verification requires manual review due to a critical mismatch between the seller in the sale deed and the owner in the property card. Additionally, there are missing seals in the documents and some important and recommended documents are not provided.",
+    "summary_mr": "दस्तऐवज पडताळणीसाठी विक्रेत्याच्या विक्री कागदपत्रातील विक्रेता आणि मालमत्ता कार्डवरील मालक यांच्यातील गंभीर विसंगतीमुळे मॅन्युअल पुनरावलोकन आवश्यक आहे. याव्यतिरिक्त, दस्तऐवजांमध्ये काही शिक्के गहाळ आहेत आणि काही महत्त्वाची आणि शिफारस केलेली कागदपत्रे प्रदान केलेली नाहीत.",
+    "summary_hi": "दस्तावेज़ सत्यापन के लिए मैन्युअल समीक्षा की आवश्यकता है क्योंकि बिक्री विलेख में विक्रेता और संपत्ति कार्ड में मालिक के बीच एक गंभीर असंगति है। इसके अतिरिक्त, दस्तावेजों में कुछ मुहरें गायब हैं और कुछ महत्वपूर्ण और अनुशंसित दस्तावेज़ प्रदान नहीं किए गए हैं।",
+    "whats_good": [
+      "All documents are readable and correctly classified.",
+      "Name consistency across documents is perfect.",
+      "Survey number matches between sale deed and property card."
+    ],
+    "whats_missing": [
+      "Encumbrance certificate (Important)",
+      "Property tax receipt (Recommended)",
+      "NOC from society (Recommended)",
+      "Mutation entry (Recommended)"
+    ],
+    "whats_wrong": [
+      "Seller in sale deed does not match owner in property card.",
+      "Witness signatures are missing in the sale deed.",
+      "Tehsildar seal is missing in the property card."
+    ],
+    "models_used": [
+      "llama-parse",
+      "gpt-4o"
+    ],
+    "reasoning_chain": [
+      "All documents are correctly classified and readable.",
+      "Name consistency across documents is perfect, with a score of 100%.",
+      "Survey number matches between sale deed and property card, confirming property details.",
+      "Critical issue: Seller in sale deed ('Mahesh Kulkarni') does not match owner in property card ('Priya Deshmukh').",
+      "High severity issues: Missing witness signatures in sale deed and missing Tehsildar seal in property card.",
+      "Important document missing: Encumbrance certificate.",
+      "Recommended documents missing: Property tax receipt, NOC from society, Mutation entry.",
+      "Decision: Manual review required due to critical mismatch and missing seals."
+    ]
+  },
+  "EKA-2026-01-31T11:38:06.791614-1234": {
+    "verification_id": "EKA-2026-01-31T11:38:06.791614-1234",
+    "timestamp": "2026-01-31T11:38:06.791614",
+    "processing_time_ms": 114010,
+    "total_documents_processed": 4,
+    "total_files_processed": 4,
+    "decision": "NEEDS_CORRECTION",
+    "overall_confidence": 0.9,
+    "documents_present": [
+      "sale_deed",
+      "pan_card",
+      "aadhaar_card",
+      "property_card_7_12"
+    ],
+    "documents_missing_critical": [],
+    "documents_missing_important": [
+      "encumbrance_certificate"
+    ],
+    "documents_missing_recommended": [
+      "property_tax_receipt",
+      "noc_society",
+      "mutation_entry"
+    ],
+    "document_presence_details": [
+      {
+        "document_type": "sale_deed",
+        "is_present": true,
+        "confidence": 0.95,
+        "file_source": "doc_1_sale_deed_pages_1-1",
+        "page_numbers": [
+          1
+        ],
+        "quality_score": 0.95,
+        "issues": []
+      },
+      {
+        "document_type": "pan_card",
+        "is_present": true,
+        "confidence": 1.0,
+        "file_source": "doc_2_pan_card_pages_1-1",
+        "page_numbers": [
+          1
+        ],
+        "quality_score": 1.0,
+        "issues": []
+      },
+      {
+        "document_type": "aadhaar_card",
+        "is_present": true,
+        "confidence": 0.95,
+        "file_source": "doc_3_aadhaar_card_pages_1-1",
+        "page_numbers": [
+          1
+        ],
+        "quality_score": 0.95,
+        "issues": []
+      },
+      {
+        "document_type": "property_card_7_12",
+        "is_present": true,
+        "confidence": 0.95,
+        "file_source": "doc_4_property_card_7_12_pages_1-1",
+        "page_numbers": [
+          1
+        ],
+        "quality_score": 0.95,
+        "issues": []
+      },
+      {
+        "document_type": "encumbrance_certificate",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "property_tax_receipt",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "noc_society",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "mutation_entry",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      }
+    ],
+    "document_results": [
+      {
+        "document_id": "doc_1_sale_deed_pages_1-1",
+        "file_name": "doc_1_sale_deed_pages_1-1",
+        "expected_type": "sale_deed",
+        "detected_type": "sale_deed",
+        "type_match": true,
+        "confidence_scores": {
+          "document_quality": 0.95,
+          "document_relevance": 0.95,
+          "extraction_confidence": 0.95,
+          "overall": 0.95
+        },
+        "extracted_data": {},
+        "issues": [
+          {
+            "issue_id": "issue_1",
+            "issue_type": "missing_seals",
+            "severity": "MEDIUM",
+            "field_name": "witness_signatures",
+            "expected_value": null,
+            "actual_value": null,
+            "description": "Witness signatures are missing from the sale deed.",
+            "recommendation_en": "Ensure witness signatures are present on the sale deed."
+          }
+        ]
+      },
+      {
+        "document_id": "doc_2_pan_card_pages_1-1",
+        "file_name": "doc_2_pan_card_pages_1-1",
+        "expected_type": "pan_card",
+        "detected_type": "pan_card",
+        "type_match": true,
+        "confidence_scores": {
+          "document_quality": 1.0,
+          "document_relevance": 1.0,
+          "extraction_confidence": 1.0,
+          "overall": 1.0
+        },
+        "extracted_data": {},
+        "issues": []
+      },
+      {
+        "document_id": "doc_3_aadhaar_card_pages_1-1",
+        "file_name": "doc_3_aadhaar_card_pages_1-1",
+        "expected_type": "aadhaar_card",
+        "detected_type": "aadhaar_card",
+        "type_match": true,
+        "confidence_scores": {
+          "document_quality": 0.95,
+          "document_relevance": 0.95,
+          "extraction_confidence": 0.95,
+          "overall": 0.95
+        },
+        "extracted_data": {},
+        "issues": []
+      },
+      {
+        "document_id": "doc_4_property_card_7_12_pages_1-1",
+        "file_name": "doc_4_property_card_7_12_pages_1-1",
+        "expected_type": "property_card_7_12",
+        "detected_type": "property_card_7_12",
+        "type_match": true,
+        "confidence_scores": {
+          "document_quality": 0.95,
+          "document_relevance": 0.95,
+          "extraction_confidence": 0.95,
+          "overall": 0.95
+        },
+        "extracted_data": {},
+        "issues": [
+          {
+            "issue_id": "issue_2",
+            "issue_type": "missing_seals",
+            "severity": "MEDIUM",
+            "field_name": "official_seals",
+            "expected_value": null,
+            "actual_value": null,
+            "description": "Official seals are missing from the property card.",
+            "recommendation_en": "Ensure official seals are present on the property card."
+          }
+        ]
+      }
+    ],
+    "cross_validation_results": [
+      {
+        "validation_type": "name_match",
+        "documents_compared": [
+          "doc_2_pan_card_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "is_consistent": false,
+        "issue": {
+          "issue_id": "issue_3",
+          "issue_type": "name_mismatch",
+          "severity": "CRITICAL",
+          "field_name": "name",
+          "expected_value": null,
+          "actual_value": null,
+          "description": "Name mismatch: 'PRIYA DESHMUKH' vs 'Mahesh Kulkarni' (similarity: 41.38%)",
+          "recommendation_en": "Verify the names on the PAN card and property card for consistency."
+        }
+      },
+      {
+        "validation_type": "name_match",
+        "documents_compared": [
+          "doc_3_aadhaar_card_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "is_consistent": false,
+        "issue": {
+          "issue_id": "issue_4",
+          "issue_type": "name_mismatch",
+          "severity": "CRITICAL",
+          "field_name": "name",
+          "expected_value": null,
+          "actual_value": null,
+          "description": "Name mismatch: 'Priya Deshmukh' vs 'Mahesh Kulkarni' (similarity: 41.38%)",
+          "recommendation_en": "Verify the names on the Aadhaar card and property card for consistency."
+        }
+      },
+      {
+        "validation_type": "survey_number_match",
+        "documents_compared": [
+          "doc_1_sale_deed_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "is_consistent": true,
+        "issue": null
+      },
+      {
+        "validation_type": "buyer_seller_chain",
+        "documents_compared": [
+          "doc_1_sale_deed_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "is_consistent": true,
+        "issue": null
+      }
+    ],
+    "missing_documents": [
+      "encumbrance_certificate",
+      "property_tax_receipt",
+      "noc_society",
+      "mutation_entry"
+    ],
+    "consistency_checks": [
+      {
+        "check_type": "name_match",
+        "documents_involved": [
+          "doc_2_pan_card_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "field_name": "name",
+        "values_compared": {
+          "doc_2_pan_card_pages_1-1::name": "PRIYA DESHMUKH",
+          "doc_4_property_card_7_12_pages_1-1::owner": "Mahesh Kulkarni"
+        },
+        "is_consistent": false,
+        "similarity_score": 0.41379310344827586,
+        "issue_description": "Name mismatch: 'PRIYA DESHMUKH' vs 'Mahesh Kulkarni' (similarity: 41.38%)",
+        "severity": "CRITICAL"
+      },
+      {
+        "check_type": "name_match",
+        "documents_involved": [
+          "doc_3_aadhaar_card_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "field_name": "name",
+        "values_compared": {
+          "doc_3_aadhaar_card_pages_1-1::name": "Priya Deshmukh",
+          "doc_4_property_card_7_12_pages_1-1::owner": "Mahesh Kulkarni"
+        },
+        "is_consistent": false,
+        "similarity_score": 0.41379310344827586,
+        "issue_description": "Name mismatch: 'Priya Deshmukh' vs 'Mahesh Kulkarni' (similarity: 41.38%)",
+        "severity": "CRITICAL"
+      },
+      {
+        "check_type": "survey_number_match",
+        "documents_involved": [
+          "doc_1_sale_deed_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "field_name": "survey_number",
+        "values_compared": {
+          "doc_1_sale_deed_pages_1-1": "456/8",
+          "doc_4_property_card_7_12_pages_1-1": "456/8"
+        },
+        "is_consistent": true,
+        "similarity_score": 1.0,
+        "issue_description": null,
+        "severity": null
+      },
+      {
+        "check_type": "buyer_seller_chain",
+        "documents_involved": [
+          "doc_1_sale_deed_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "field_name": "seller_owner_match",
+        "values_compared": {
+          "seller": "Mahesh Kulkarni",
+          "owner": "Mahesh Kulkarni"
+        },
+        "is_consistent": true,
+        "similarity_score": 1.0,
+        "issue_description": null,
+        "severity": null
+      }
+    ],
+    "name_consistency_score": 0.41379310344827586,
+    "property_consistency_score": 1.0,
+    "person_profiles": [
+      {
+        "role": "buyer",
+        "names_found": {
+          "doc_1_sale_deed_pages_1-1": "Priya Deshmukh",
+          "doc_2_pan_card_pages_1-1": "PRIYA DESHMUKH",
+          "doc_3_aadhaar_card_pages_1-1": "Priya Deshmukh"
+        },
+        "canonical_name": "Priya Deshmukh",
+        "name_consistency_score": 1.0,
+        "id_documents": {
+          "pan": "DFRPD5678M",
+          "aadhaar": "XXXX-XXXX-8765"
+        },
+        "addresses_found": {
+          "doc_3_aadhaar_card_pages_1-1": "Apartment 501, Green Valley Complex, Kharadi, Pune - 411014"
+        },
+        "address_consistency_score": 1.0
+      },
+      {
+        "role": "seller",
+        "names_found": {
+          "doc_1_sale_deed_pages_1-1": "Mahesh Kulkarni"
+        },
+        "canonical_name": "Mahesh Kulkarni",
+        "name_consistency_score": 1.0,
+        "id_documents": {},
+        "addresses_found": {},
+        "address_consistency_score": 1.0
+      },
+      {
+        "role": "owner",
+        "names_found": {
+          "doc_4_property_card_7_12_pages_1-1": "Mahesh Kulkarni"
+        },
+        "canonical_name": "Mahesh Kulkarni",
+        "name_consistency_score": 1.0,
+        "id_documents": {},
+        "addresses_found": {},
+        "address_consistency_score": 1.0
+      }
+    ],
+    "seal_signature_analysis": [
+      {
+        "document_type": "sale_deed",
+        "has_official_seal": true,
+        "seal_quality": "clear",
+        "has_signature": true,
+        "signature_count": 1,
+        "expected_seals": [
+          "Sub-registrar seal",
+          "revenue stamps",
+          "witness signatures"
+        ],
+        "missing_seals": [
+          "witness signatures"
+        ],
+        "verification_notes": "The document contains a clear Sub-registrar seal and mentions the stamp duty paid, indicating the presence of revenue stamps. However, witness signatures are missing."
+      },
+      {
+        "document_type": "property_card_7_12",
+        "has_official_seal": false,
+        "seal_quality": null,
+        "has_signature": false,
+        "signature_count": 0,
+        "expected_seals": [],
+        "missing_seals": [],
+        "verification_notes": "The document does not visibly contain any official seals or signatures. Expected seals for this document type include Talathi seal/signature and Tehsildar seal. These are missing from the provided text."
+      }
+    ],
+    "all_issues": [
+      {
+        "issue_id": "issue_1",
+        "issue_type": "missing_seals",
+        "severity": "MEDIUM",
+        "field_name": "witness_signatures",
+        "expected_value": null,
+        "actual_value": null,
+        "description": "Witness signatures are missing from the sale deed.",
+        "recommendation_en": "Ensure witness signatures are present on the sale deed."
+      },
+      {
+        "issue_id": "issue_2",
+        "issue_type": "missing_seals",
+        "severity": "MEDIUM",
+        "field_name": "official_seals",
+        "expected_value": null,
+        "actual_value": null,
+        "description": "Official seals are missing from the property card.",
+        "recommendation_en": "Ensure official seals are present on the property card."
+      },
+      {
+        "issue_id": "issue_3",
+        "issue_type": "name_mismatch",
+        "severity": "CRITICAL",
+        "field_name": "name",
+        "expected_value": null,
+        "actual_value": null,
+        "description": "Name mismatch: 'PRIYA DESHMUKH' vs 'Mahesh Kulkarni' (similarity: 41.38%)",
+        "recommendation_en": "Verify the names on the PAN card and property card for consistency."
+      },
+      {
+        "issue_id": "issue_4",
+        "issue_type": "name_mismatch",
+        "severity": "CRITICAL",
+        "field_name": "name",
+        "expected_value": null,
+        "actual_value": null,
+        "description": "Name mismatch: 'Priya Deshmukh' vs 'Mahesh Kulkarni' (similarity: 41.38%)",
+        "recommendation_en": "Verify the names on the Aadhaar card and property card for consistency."
+      }
+    ],
+    "blocking_issues": [
+      "issue_3",
+      "issue_4"
+    ],
+    "issues_by_severity": {
+      "CRITICAL": 2,
+      "HIGH": 0,
+      "MEDIUM": 2,
+      "LOW": 0
+    },
+    "summary_en": "The document verification process indicates a need for correction due to missing witness signatures on the sale deed and missing official seals on the property card. Critical name mismatches were found between the PAN card, Aadhaar card, and property card. Important documents like the encumbrance certificate are missing.",
+    "summary_mr": "दस्तऐवज पडताळणी प्रक्रियेत विक्री करारावर साक्षीदारांच्या स्वाक्षऱ्या आणि मालमत्ता कार्डवर अधिकृत शिक्के नसल्यामुळे सुधारणा आवश्यक आहे. पॅन कार्ड, आधार कार्ड आणि मालमत्ता कार्ड यांच्यात गंभीर नाव विसंगती आढळली. महत्वाचे दस्तऐवज जसे की बोजा प्रमाणपत्र गायब आहे.",
+    "summary_hi": "दस्तावेज़ सत्यापन प्रक्रिया में बिक्री विलेख पर गवाहों के हस्ताक्षर और संपत्ति कार्ड पर आधिकारिक मुहरों की कमी के कारण सुधार की आवश्यकता है। पैन कार्ड, आधार कार्ड और संपत्ति कार्ड के बीच गंभीर नाम विसंगतियाँ पाई गईं। महत्वपूर्ण दस्तावेज जैसे भार प्रमाणपत्र गायब हैं।",
+    "whats_good": [
+      "Sale deed is present with clear sub-registrar seal.",
+      "PAN card and Aadhaar card are present with high confidence."
+    ],
+    "whats_missing": [
+      "Encumbrance certificate (Important)",
+      "Property tax receipt (Recommended)",
+      "NOC from society (Recommended)",
+      "Mutation entry (Recommended)"
+    ],
+    "whats_wrong": [
+      "Name mismatch between PAN card and property card.",
+      "Name mismatch between Aadhaar card and property card.",
+      "Missing witness signatures on sale deed.",
+      "Missing official seals on property card."
+    ],
+    "models_used": [
+      "llama-parse",
+      "gpt-4o"
+    ],
+    "reasoning_chain": [
+      "All documents were processed and classified correctly.",
+      "Detected critical name mismatches between buyer's ID documents and property ownership documents.",
+      "Identified missing seals and signatures on critical documents.",
+      "Missing important and recommended documents were noted.",
+      "Overall decision is NEEDS_CORRECTION due to non-critical missing documents and correctable issues."
+    ]
+  },
+  "EKA-2026-01-31T12:54:42.033849-1234": {
+    "verification_id": "EKA-2026-01-31T12:54:42.033849-1234",
+    "timestamp": "2026-01-31T12:54:42.033849",
+    "processing_time_ms": 121127,
+    "total_documents_processed": 4,
+    "total_files_processed": 4,
+    "decision": "NEEDS_CORRECTION",
+    "overall_confidence": 0.95,
+    "documents_present": [
+      "sale_deed",
+      "pan_card",
+      "aadhaar_card",
+      "property_card_7_12"
+    ],
+    "documents_missing_critical": [],
+    "documents_missing_important": [
+      "encumbrance_certificate"
+    ],
+    "documents_missing_recommended": [
+      "property_tax_receipt",
+      "noc_society",
+      "mutation_entry"
+    ],
+    "document_presence_details": [
+      {
+        "document_type": "sale_deed",
+        "is_present": true,
+        "confidence": 0.95,
+        "file_source": "doc_1_sale_deed_pages_1-1",
+        "page_numbers": [
+          1
+        ],
+        "quality_score": 0.95,
+        "issues": []
+      },
+      {
+        "document_type": "pan_card",
+        "is_present": true,
+        "confidence": 1.0,
+        "file_source": "doc_2_pan_card_pages_1-1",
+        "page_numbers": [
+          1
+        ],
+        "quality_score": 1.0,
+        "issues": []
+      },
+      {
+        "document_type": "aadhaar_card",
+        "is_present": true,
+        "confidence": 0.95,
+        "file_source": "doc_3_aadhaar_card_pages_1-1",
+        "page_numbers": [
+          1
+        ],
+        "quality_score": 0.95,
+        "issues": []
+      },
+      {
+        "document_type": "property_card_7_12",
+        "is_present": true,
+        "confidence": 0.95,
+        "file_source": "doc_4_property_card_7_12_pages_1-1",
+        "page_numbers": [
+          1
+        ],
+        "quality_score": 0.95,
+        "issues": []
+      },
+      {
+        "document_type": "encumbrance_certificate",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "property_tax_receipt",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "noc_society",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      },
+      {
+        "document_type": "mutation_entry",
+        "is_present": false,
+        "confidence": 0.0,
+        "file_source": null,
+        "page_numbers": null,
+        "quality_score": 0.0,
+        "issues": [
+          "Document not provided"
+        ]
+      }
+    ],
+    "document_results": [
+      {
+        "document_id": "doc_1_sale_deed_pages_1-1",
+        "file_name": "doc_1_sale_deed_pages_1-1",
+        "expected_type": "sale_deed",
+        "detected_type": "sale_deed",
+        "type_match": true,
+        "confidence_scores": {
+          "document_quality": 0.95,
+          "document_relevance": 0.95,
+          "extraction_confidence": 0.95,
+          "overall": 0.95
+        },
+        "extracted_data": {},
+        "issues": [
+          {
+            "issue_id": "issue_1",
+            "issue_type": "missing_seal",
+            "severity": "MEDIUM",
+            "field_name": "witness_signatures",
+            "expected_value": null,
+            "actual_value": null,
+            "description": "Witness signatures are missing from the sale deed.",
+            "recommendation_en": "Ensure witness signatures are present on the sale deed."
+          }
+        ]
+      },
+      {
+        "document_id": "doc_2_pan_card_pages_1-1",
+        "file_name": "doc_2_pan_card_pages_1-1",
+        "expected_type": "pan_card",
+        "detected_type": "pan_card",
+        "type_match": true,
+        "confidence_scores": {
+          "document_quality": 1.0,
+          "document_relevance": 1.0,
+          "extraction_confidence": 1.0,
+          "overall": 1.0
+        },
+        "extracted_data": {},
+        "issues": []
+      },
+      {
+        "document_id": "doc_3_aadhaar_card_pages_1-1",
+        "file_name": "doc_3_aadhaar_card_pages_1-1",
+        "expected_type": "aadhaar_card",
+        "detected_type": "aadhaar_card",
+        "type_match": true,
+        "confidence_scores": {
+          "document_quality": 0.95,
+          "document_relevance": 0.95,
+          "extraction_confidence": 0.95,
+          "overall": 0.95
+        },
+        "extracted_data": {},
+        "issues": []
+      },
+      {
+        "document_id": "doc_4_property_card_7_12_pages_1-1",
+        "file_name": "doc_4_property_card_7_12_pages_1-1",
+        "expected_type": "property_card_7_12",
+        "detected_type": "property_card_7_12",
+        "type_match": true,
+        "confidence_scores": {
+          "document_quality": 0.95,
+          "document_relevance": 0.95,
+          "extraction_confidence": 0.95,
+          "overall": 0.95
+        },
+        "extracted_data": {},
+        "issues": [
+          {
+            "issue_id": "issue_2",
+            "issue_type": "missing_seal",
+            "severity": "MEDIUM",
+            "field_name": "Tehsildar_seal",
+            "expected_value": null,
+            "actual_value": null,
+            "description": "Tehsildar seal is missing from the property card.",
+            "recommendation_en": "Ensure Tehsildar seal is present on the property card."
+          }
+        ]
+      }
+    ],
+    "cross_validation_results": [
+      {
+        "validation_type": "name_match",
+        "documents_compared": [
+          "doc_2_pan_card_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "is_consistent": false,
+        "issue": {
+          "issue_id": "issue_3",
+          "issue_type": "name_mismatch",
+          "severity": "CRITICAL",
+          "field_name": "name",
+          "expected_value": null,
+          "actual_value": null,
+          "description": "Name mismatch: 'PRIYA DESHMUKH' vs 'Mahesh Kulkarni' (similarity: 41.38%)",
+          "recommendation_en": "Verify the names on the PAN card and property card for consistency."
+        }
+      },
+      {
+        "validation_type": "name_match",
+        "documents_compared": [
+          "doc_3_aadhaar_card_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "is_consistent": false,
+        "issue": {
+          "issue_id": "issue_4",
+          "issue_type": "name_mismatch",
+          "severity": "CRITICAL",
+          "field_name": "name",
+          "expected_value": null,
+          "actual_value": null,
+          "description": "Name mismatch: 'Priya Deshmukh' vs 'Mahesh Kulkarni' (similarity: 41.38%)",
+          "recommendation_en": "Verify the names on the Aadhaar card and property card for consistency."
+        }
+      },
+      {
+        "validation_type": "survey_number_match",
+        "documents_compared": [
+          "doc_1_sale_deed_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "is_consistent": true,
+        "issue": null
+      },
+      {
+        "validation_type": "buyer_seller_chain",
+        "documents_compared": [
+          "doc_1_sale_deed_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "is_consistent": true,
+        "issue": null
+      }
+    ],
+    "missing_documents": [
+      "encumbrance_certificate",
+      "property_tax_receipt",
+      "noc_society",
+      "mutation_entry"
+    ],
+    "consistency_checks": [
+      {
+        "check_type": "name_match",
+        "documents_involved": [
+          "doc_2_pan_card_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "field_name": "name",
+        "values_compared": {
+          "doc_2_pan_card_pages_1-1::name": "PRIYA DESHMUKH",
+          "doc_4_property_card_7_12_pages_1-1::owner": "Mahesh Kulkarni"
+        },
+        "is_consistent": false,
+        "similarity_score": 0.41379310344827586,
+        "issue_description": "Name mismatch: 'PRIYA DESHMUKH' vs 'Mahesh Kulkarni' (similarity: 41.38%)",
+        "severity": "CRITICAL"
+      },
+      {
+        "check_type": "name_match",
+        "documents_involved": [
+          "doc_3_aadhaar_card_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "field_name": "name",
+        "values_compared": {
+          "doc_3_aadhaar_card_pages_1-1::name": "Priya Deshmukh",
+          "doc_4_property_card_7_12_pages_1-1::owner": "Mahesh Kulkarni"
+        },
+        "is_consistent": false,
+        "similarity_score": 0.41379310344827586,
+        "issue_description": "Name mismatch: 'Priya Deshmukh' vs 'Mahesh Kulkarni' (similarity: 41.38%)",
+        "severity": "CRITICAL"
+      },
+      {
+        "check_type": "survey_number_match",
+        "documents_involved": [
+          "doc_1_sale_deed_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "field_name": "survey_number",
+        "values_compared": {
+          "doc_1_sale_deed_pages_1-1": "456/8",
+          "doc_4_property_card_7_12_pages_1-1": "456/8"
+        },
+        "is_consistent": true,
+        "similarity_score": 1.0,
+        "issue_description": null,
+        "severity": null
+      },
+      {
+        "check_type": "buyer_seller_chain",
+        "documents_involved": [
+          "doc_1_sale_deed_pages_1-1",
+          "doc_4_property_card_7_12_pages_1-1"
+        ],
+        "field_name": "seller_owner_match",
+        "values_compared": {
+          "seller": "Mahesh Kulkarni",
+          "owner": "Mahesh Kulkarni"
+        },
+        "is_consistent": true,
+        "similarity_score": 1.0,
+        "issue_description": null,
+        "severity": null
+      }
+    ],
+    "name_consistency_score": 0.41379310344827586,
+    "property_consistency_score": 1.0,
+    "person_profiles": [
+      {
+        "role": "buyer",
+        "names_found": {
+          "doc_1_sale_deed_pages_1-1": "Priya Deshmukh",
+          "doc_2_pan_card_pages_1-1": "PRIYA DESHMUKH",
+          "doc_3_aadhaar_card_pages_1-1": "Priya Deshmukh"
+        },
+        "canonical_name": "Priya Deshmukh",
+        "name_consistency_score": 1.0,
+        "id_documents": {
+          "pan": "DFRPD5678M",
+          "aadhaar": "XXXX-XXXX-8765"
+        },
+        "addresses_found": {
+          "doc_3_aadhaar_card_pages_1-1": "Apartment 501, Green Valley Complex, Kharadi, Pune - 411014"
+        },
+        "address_consistency_score": 1.0
+      },
+      {
+        "role": "seller",
+        "names_found": {
+          "doc_1_sale_deed_pages_1-1": "Mahesh Kulkarni"
+        },
+        "canonical_name": "Mahesh Kulkarni",
+        "name_consistency_score": 1.0,
+        "id_documents": {},
+        "addresses_found": {},
+        "address_consistency_score": 1.0
+      },
+      {
+        "role": "owner",
+        "names_found": {
+          "doc_4_property_card_7_12_pages_1-1": "Mahesh Kulkarni"
+        },
+        "canonical_name": "Mahesh Kulkarni",
+        "name_consistency_score": 1.0,
+        "id_documents": {},
+        "addresses_found": {},
+        "address_consistency_score": 1.0
+      }
+    ],
+    "seal_signature_analysis": [
+      {
+        "document_type": "sale_deed",
+        "has_official_seal": true,
+        "seal_quality": "clear",
+        "has_signature": true,
+        "signature_count": 2,
+        "expected_seals": [
+          "Sub-registrar seal",
+          "revenue stamps",
+          "witness signatures"
+        ],
+        "missing_seals": [
+          "witness signatures"
+        ],
+        "verification_notes": "The document contains a clear Sub-registrar seal and signatures from both parties. However, witness signatures are missing, which are expected for a sale deed."
+      },
+      {
+        "document_type": "property_card_7_12",
+        "has_official_seal": true,
+        "seal_quality": "partial",
+        "has_signature": true,
+        "signature_count": 1,
+        "expected_seals": [
+          "Talathi seal/signature",
+          "Tehsildar seal"
+        ],
+        "missing_seals": [
+          "Tehsildar seal"
+        ],
+        "verification_notes": "The document contains a partial official seal from the Talathi, but the Tehsildar seal is missing. There is one signature present, likely from the Talathi."
+      }
+    ],
+    "all_issues": [
+      {
+        "issue_id": "issue_1",
+        "issue_type": "missing_seal",
+        "severity": "MEDIUM",
+        "field_name": "witness_signatures",
+        "expected_value": null,
+        "actual_value": null,
+        "description": "Witness signatures are missing from the sale deed.",
+        "recommendation_en": "Ensure witness signatures are present on the sale deed."
+      },
+      {
+        "issue_id": "issue_2",
+        "issue_type": "missing_seal",
+        "severity": "MEDIUM",
+        "field_name": "Tehsildar_seal",
+        "expected_value": null,
+        "actual_value": null,
+        "description": "Tehsildar seal is missing from the property card.",
+        "recommendation_en": "Ensure Tehsildar seal is present on the property card."
+      },
+      {
+        "issue_id": "issue_3",
+        "issue_type": "name_mismatch",
+        "severity": "CRITICAL",
+        "field_name": "name",
+        "expected_value": null,
+        "actual_value": null,
+        "description": "Name mismatch: 'PRIYA DESHMUKH' vs 'Mahesh Kulkarni' (similarity: 41.38%)",
+        "recommendation_en": "Verify the names on the PAN card and property card for consistency."
+      },
+      {
+        "issue_id": "issue_4",
+        "issue_type": "name_mismatch",
+        "severity": "CRITICAL",
+        "field_name": "name",
+        "expected_value": null,
+        "actual_value": null,
+        "description": "Name mismatch: 'Priya Deshmukh' vs 'Mahesh Kulkarni' (similarity: 41.38%)",
+        "recommendation_en": "Verify the names on the Aadhaar card and property card for consistency."
+      }
+    ],
+    "blocking_issues": [
+      "issue_3",
+      "issue_4"
+    ],
+    "issues_by_severity": {
+      "CRITICAL": 2,
+      "HIGH": 0,
+      "MEDIUM": 2,
+      "LOW": 0
+    },
+    "summary_en": "The document verification process identified critical name mismatches between the buyer's identification documents and the property card. Additionally, some seals are missing on the sale deed and property card. Important documents like the encumbrance certificate are also missing. Corrections are needed before proceeding.",
+    "summary_mr": "कागदपत्र पडताळणी प्रक्रियेत खरेदीदाराच्या ओळखपत्रे आणि मालमत्ता कार्ड यांच्यात गंभीर नाव विसंगती आढळली. तसेच, विक्री कागदपत्र आणि मालमत्ता कार्डवर काही शिक्के गायब आहेत. महत्त्वाची कागदपत्रे जसे की एनकंब्रन्स प्रमाणपत्र देखील गायब आहेत. पुढे जाण्यापूर्वी दुरुस्त्या आवश्यक आहेत.",
+    "summary_hi": "दस्तावेज़ सत्यापन प्रक्रिया में खरीदार के पहचान दस्तावेज़ों और संपत्ति कार्ड के बीच गंभीर नाम विसंगतियाँ पाई गईं। इसके अलावा, बिक्री विलेख और संपत्ति कार्ड पर कुछ मुहरें गायब हैं। महत्वपूर्ण दस्तावेज़ जैसे कि एन्कम्ब्रेंस प्रमाणपत्र भी गायब हैं। आगे बढ़ने से पहले सुधार आवश्यक हैं।",
+    "whats_good": [
+      "Sale deed and property card have matching survey numbers.",
+      "Seller and owner names match in sale deed and property card.",
+      "All documents are readable and have high confidence scores."
+    ],
+    "whats_missing": [
+      "Encumbrance certificate (Important)",
+      "Property tax receipt (Recommended)",
+      "NOC from society (Recommended)",
+      "Mutation entry (Recommended)"
+    ],
+    "whats_wrong": [
+      "Name mismatch between PAN card and property card.",
+      "Name mismatch between Aadhaar card and property card.",
+      "Missing witness signatures on sale deed.",
+      "Missing Tehsildar seal on property card."
+    ],
+    "models_used": [
+      "llama-parse",
+      "gpt-4o"
+    ],
+    "reasoning_chain": [
+      "Extracted data from documents and verified document types with high confidence.",
+      "Checked name consistency across documents, found critical mismatches.",
+      "Verified survey number consistency, found no issues.",
+      "Checked for missing critical documents, none found.",
+      "Identified missing important and recommended documents.",
+      "Analyzed seal and signature presence, found some missing seals.",
+      "Compiled all issues and determined decision as NEEDS_CORRECTION due to critical name mismatches and missing important documents."
+    ]
   }
 }

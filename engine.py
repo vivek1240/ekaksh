@@ -1,0 +1,784 @@
+"""
+Ekaksh - Main engine composing parsing, classification, extraction, consistency, and validation.
+"""
+import os
+import time
+from types import SimpleNamespace
+from typing import Dict, Any, List, Optional, Tuple
+
+from llama_parse import LlamaParse
+from llama_index.llms.openai import OpenAI
+
+from constants import SUPPORTED_IMAGE_EXTENSIONS, SUPPORTED_EXTENSIONS, DocumentType
+from models import (
+    DocumentClassification,
+    DocumentPresenceDetail,
+    EkakshVerificationResult,
+    SealSignatureAnalysis,
+)
+from utils import get_file_type, reclassify_by_patterns
+
+from parsing import ParsingMixin
+from classification import ClassificationMixin
+from extraction import ExtractionMixin
+from consistency import ConsistencyMixin
+from analysis import AnalysisMixin
+from validation import ValidationMixin
+
+
+class EkakshEngine(
+    ParsingMixin,
+    ClassificationMixin,
+    ExtractionMixin,
+    ConsistencyMixin,
+    AnalysisMixin,
+    ValidationMixin,
+):
+    """
+    Ekaksh V3 Document Verification Engine.
+    Composes parsing, classification, extraction, consistency, and validation.
+    """
+
+    def __init__(self, llama_api_key: str, openai_api_key: str, openai_model: str = "gpt-4o"):
+        self.llama_api_key = llama_api_key
+        self.openai_api_key = openai_api_key
+        self.openai_model = openai_model
+        # Increased timeout to handle large prompts (default is 60s, we use 180s)
+        self.llm = OpenAI(
+            model=openai_model, 
+            api_key=openai_api_key,
+            timeout=180.0,  # 3 minutes timeout for large requests
+            max_retries=2   # Retry on transient failures
+        )
+        
+        # === LLAMAPARSE OPTIMIZED CONFIGURATION ===
+        # Best quality settings for Indian legal/identity documents
+        self.parser = LlamaParse(
+            api_key=llama_api_key,
+            # Use premium mode for highest quality OCR (best for complex documents)
+            premium_mode=True,
+            # System prompt for maximum accuracy
+            system_prompt=(
+                "Extract ALL text with maximum accuracy from Indian legal/identity documents. "
+                "This document may contain poor-quality embedded images with text. "
+                "Extract ALL visible text from images with maximum accuracy. "
+                "If text is unclear or partially visible, extract what you can see and mark uncertain parts. "
+                "Include: document headers and titles, all names, addresses, dates, identification numbers "
+                "(PAN, Aadhaar), property details, survey numbers, seals, signatures, and ALL text in tables and forms. "
+                "Preserve exact text and spelling. Preserve all layout and structure. "
+                "Handle English and Indian languages (Hindi, Marathi, Tamil, Telugu, Kannada, Gujarati, Bengali)."
+            ),
+            
+            # Preserve table/form layout (important for forms and cards)
+            do_not_unroll_columns=True,
+            # High-resolution OCR for better quality on scanned documents
+            high_res_ocr=True,
+            # OCR language support for image processing (comma-separated for multiple languages)
+            # Supports: English, Chinese, Japanese, and Indian languages
+            language='en',  # English, Hindi, marathi for OCR
+            # Use markdown for better structure preservation
+            result_type="markdown",
+            # Continuous mode for multi-page documents (returns single document with separators)
+            continuous_mode=True,
+            # Clear page separator for splitting pages later
+            page_separator="\n\n---PAGE_BREAK---\n\n",
+            # Never use cache: every file is parsed fresh (fixes same parsed text for different PDFs)
+            invalidate_cache=True,
+            do_not_cache=True,
+        )
+        
+        # Track processed documents for consistency checking
+        self.processed_documents: Dict[str, Dict[str, Any]] = {}
+        self.person_profiles: Dict[str, Dict[str, Any]] = {}  # role -> profile data
+
+    def detect_documents_in_pdf(
+        self,
+        pages: List[Dict[str, Any]],
+        source_file: str
+    ) -> List[Dict[str, Any]]:
+        """
+        Detect and group multiple documents within a single PDF.
+        Handles:
+        - Multiple documents of the same type (different persons)
+        - Different languages (translates to English)
+        - Documents spanning multiple pages
+        
+        Args:
+            pages: List of page dictionaries with 'text' and 'page_number'
+            source_file: Original file path
+            
+        Returns:
+            List of detected documents, each with:
+            - pages: List of page numbers
+            - text: Combined text from all pages (translated to English)
+            - original_text: Original text before translation
+            - detected_type: DocumentType
+            - classification: DocumentClassification
+            - language: Detected language info
+            - entities: List of entities (persons) in document
+            - start_page: First page number
+            - end_page: Last page number
+        """
+        detected_documents = []
+        current_group = None
+        
+        # Max pages per document type - prevents over-merging (e.g. 38 pages into one "deed")
+        # Identity docs are 1-2 pages; property docs can be longer
+        IDENTITY_DOC_TYPES = {
+            DocumentType.AADHAAR_CARD, DocumentType.PAN_CARD, DocumentType.VOTER_ID,
+            DocumentType.PASSPORT, DocumentType.DRIVING_LICENSE
+        }
+        MAX_PAGES_IDENTITY = 2   # PAN, Aadhaar etc. are single page or 2 (front/back)
+        MAX_PAGES_PROPERTY = 50  # Sale deed, 7/12 can span many pages
+        
+        print(f"Analyzing {len(pages)} page(s) for multiple documents...")
+        
+        for page_idx, page_data in enumerate(pages):
+            page_text = page_data["text"] if page_data.get("text") else ""
+            page_num = page_data["page_number"]
+            text_len = len(page_text.strip()) if page_text else 0
+            
+            # Only skip truly empty pages (allow short text - identity cards can be small)
+            if not page_text or text_len < 5:
+                print(f"  Page {page_num}: Empty ({text_len} chars), skipping")
+                continue
+            
+            if text_len < 20:
+                print(f"  Page {page_num}: Short text ({text_len} chars) - will use pattern-based classification")
+            
+            try:
+                # For very short text, skip language detection (save API call, use pattern match)
+                if text_len >= 50:
+                    print(f"  Page {page_num}: Detecting language...")
+                    lang_detection = self.detect_language(page_text)
+                    print(f"    -> Language: {lang_detection.language_name} ({lang_detection.language})")
+                    
+                    # Translate to English if needed
+                    page_text_english = page_text
+                    if lang_detection.needs_translation:
+                        print(f"    -> Translating to English...")
+                        page_text_english = self.translate_to_english(page_text, lang_detection.language_name)
+                        print(f"    -> Translation complete")
+                else:
+                    # Short text: no translation, use as-is for pattern matching
+                    page_text_english = page_text
+                    lang_detection = SimpleNamespace(
+                        language_name='English', language='en', needs_translation=False,
+                        model_dump=lambda: {'language': 'en', 'language_name': 'English'}
+                    )
+                
+                # Classify this page - for short text try pattern-based FIRST to catch PAN/Aadhaar
+                print(f"  Page {page_num}: Classifying document type...")
+                if text_len < 100:
+                    # Short text: pattern-based first (identity cards have key phrases)
+                    pattern_type, pattern_confidence = reclassify_by_patterns(page_text_english, DocumentType.UNKNOWN)
+                    if pattern_confidence > 0.5:
+                        classification = DocumentClassification(
+                            detected_type=pattern_type,
+                            confidence=pattern_confidence,
+                            is_readable=True,
+                            quality_issues=["Short text - classified by pattern matching"]
+                        )
+                        print(f"    -> Short page: pattern-based -> {pattern_type.value} (conf: {pattern_confidence:.2f})")
+                    else:
+                        classification = self.classify_document(page_text_english[:10000])
+                else:
+                    classification = self.classify_document(page_text_english[:10000])
+                
+                # If classification is UNKNOWN or low confidence, try pattern-based reclassification
+                if classification.detected_type == DocumentType.UNKNOWN or classification.confidence < 0.4:
+                    pattern_type, pattern_confidence = reclassify_by_patterns(page_text_english, classification.detected_type)
+                    if pattern_confidence > 0.5:  # Pattern found with good confidence
+                        print(f"    -> LLM classified as: {classification.detected_type.value} (conf: {classification.confidence:.2f})")
+                        print(f"    -> Pattern-based reclassification: {pattern_type.value} (conf: {pattern_confidence:.2f})")
+                        # Use pattern-based classification
+                        classification.detected_type = pattern_type
+                        classification.confidence = max(classification.confidence, pattern_confidence)
+                
+                print(f"    -> Type: {classification.detected_type.value} (confidence: {classification.confidence:.2f})")
+                
+                # Detect entities to help separate documents of same type (skip for very short text)
+                entities = []
+                if classification.detected_type != DocumentType.UNKNOWN and text_len >= 50:
+                    print(f"  Page {page_num}: Detecting entities (persons/organizations)...")
+                    entities = self.detect_entities_in_document(page_text_english[:6000], classification.detected_type)
+                    if entities:
+                        entity_names = [e.name for e in entities[:3]]  # Show first 3
+                        print(f"    -> Entities: {', '.join(entity_names)}")
+                
+                # Determine primary entity (for grouping)
+                primary_entity = None
+                if entities:
+                    # Prefer buyer/seller/owner/applicant roles
+                    for entity in entities:
+                        if entity.role and entity.role.lower() in ['buyer', 'seller', 'owner', 'applicant']:
+                            primary_entity = entity.name
+                            break
+                    if not primary_entity:
+                        primary_entity = entities[0].name  # Use first entity
+                
+                # Check if current group has reached MAX PAGES for its document type (prevents 38 pages -> 1 deed)
+                doc_type = classification.detected_type
+                at_page_limit = False
+                if current_group is not None:
+                    current_page_count = len(current_group["pages"])
+                    current_type = current_group["detected_type"]
+                    max_for_current = MAX_PAGES_IDENTITY if current_type in IDENTITY_DOC_TYPES else MAX_PAGES_PROPERTY
+                    at_page_limit = (current_page_count >= max_for_current)
+                
+                if at_page_limit:
+                    # Force new document - we've hit max pages for this type
+                    detected_documents.append(current_group)
+                    print(f"    -> Completed {current_group['detected_type'].value} (page limit {max_for_current} reached, pages {current_group['start_page']}-{current_group['end_page']})")
+                    current_group = None
+                
+                # Check if this page continues the current document group
+                # Accept even low confidence (0.2) but respect page limits above
+                if (current_group is not None and 
+                    current_group["detected_type"] == classification.detected_type and
+                    classification.detected_type != DocumentType.UNKNOWN and
+                    classification.confidence > 0.2 and
+                    not at_page_limit):
+                    
+                    # Check if same entity (for same document type)
+                    current_entity = current_group.get("primary_entity")
+                    if primary_entity and current_entity:
+                        # If entities match, continue group
+                        if primary_entity.lower() == current_entity.lower():
+                            current_group["pages"].append(page_num)
+                            current_group["text"] += f"\n\n--- Page {page_num} ---\n\n" + page_text_english
+                            current_group["original_text"] += f"\n\n--- Page {page_num} ---\n\n" + page_text
+                            current_group["end_page"] = page_num
+                            current_group["classification"] = classification
+                            current_group["entities"].extend(entities)
+                            print(f"    -> Continues {classification.detected_type.value} for {primary_entity} (pages {current_group['start_page']}-{page_num})")
+                        else:
+                            # Different entity, start new document
+                            detected_documents.append(current_group)
+                            print(f"    -> Completed {current_group['detected_type'].value} for {current_entity} (pages {current_group['start_page']}-{current_group['end_page']})")
+                            current_group = None
+                    else:
+                        # No entity info, continue group if same type (but respect page limit)
+                        pages_in_group = len(current_group["pages"])
+                        type_max = MAX_PAGES_IDENTITY if current_group["detected_type"] in IDENTITY_DOC_TYPES else MAX_PAGES_PROPERTY
+                        if pages_in_group < type_max:
+                            current_group["pages"].append(page_num)
+                            current_group["text"] += f"\n\n--- Page {page_num} ---\n\n" + page_text_english
+                            current_group["original_text"] += f"\n\n--- Page {page_num} ---\n\n" + page_text
+                            current_group["end_page"] = page_num
+                            current_group["classification"] = classification
+                            current_group["entities"].extend(entities)
+                            print(f"    -> Continues {classification.detected_type.value} (pages {current_group['start_page']}-{page_num})")
+                        else:
+                            # At limit, start new document
+                            detected_documents.append(current_group)
+                            print(f"    -> Completed {current_group['detected_type'].value} (page limit, pages {current_group['start_page']}-{current_group['end_page']})")
+                            current_group = None
+                
+                # CRITICAL FIX: If current group doesn't match this page, save it before starting new one
+                elif current_group is not None:
+                    # Save the previous group before starting a new one
+                    detected_documents.append(current_group)
+                    entity_info = f" for {current_group.get('primary_entity', 'unknown')}" if current_group.get('primary_entity') else ""
+                    print(f"    -> Completed {current_group['detected_type'].value}{entity_info} (pages {current_group['start_page']}-{current_group['end_page']})")
+                    current_group = None
+                
+                # Start new document group (either no current group or we just saved it)
+                if current_group is None:
+                    current_group = {
+                        "pages": [page_num],
+                        "text": page_text_english,
+                        "original_text": page_text,
+                        "detected_type": classification.detected_type,
+                        "classification": classification,
+                        "language": lang_detection.model_dump(),
+                        "entities": entities,
+                        "primary_entity": primary_entity,
+                        "start_page": page_num,
+                        "end_page": page_num,
+                        "source_file": source_file
+                    }
+                    entity_info = f" for {primary_entity}" if primary_entity else ""
+                    print(f"    -> New {classification.detected_type.value}{entity_info} detected (page {page_num})")
+            
+            except Exception as e:
+                print(f"  Page {page_num}: Error processing page: {e}")
+                continue
+        
+        # Don't forget the last group
+        if current_group is not None:
+            detected_documents.append(current_group)
+            entity_info = f" for {current_group.get('primary_entity', 'unknown')}" if current_group.get('primary_entity') else ""
+            print(f"    -> Completed {current_group['detected_type'].value}{entity_info} (pages {current_group['start_page']}-{current_group['end_page']})")
+        
+        print(f"\n[OK] Detected {len(detected_documents)} document(s) in PDF")
+        return detected_documents
+
+    def verify_documents_only(
+        self,
+        documents: List[str],  # List of file paths (PDFs or images)
+        document_slots: Optional[Dict[str, str]] = None  # Optional: path -> expected type (e.g. "aadhaar_card")
+    ) -> EkakshVerificationResult:
+        """
+        Main verification method - processes documents WITHOUT form data.
+        Handles PDFs that may contain multiple documents AND image files.
+        Analyzes documents, checks consistency among them, and generates comprehensive result.
+        
+        Supports:
+        - PDF files (may contain multiple documents)
+        - Image files: JPG, JPEG, PNG, TIFF, TIF, BMP, GIF, WebP
+        
+        Args:
+            documents: List of file paths to documents
+            document_slots: Optional dict mapping file_path -> expected document type (e.g. "aadhaar_card").
+                When provided, uploaded documents are counted as present for that type even if parsing
+                fails or classification is uncertain (so UI slot labels are respected).
+            
+        Returns:
+            EkakshVerificationResult with complete verification details including:
+            - Document presence analysis
+            - Cross-document consistency checks
+            - Person profiles aggregated from documents
+            - Seal and signature analysis
+            - What's good, missing, and wrong
+        """
+        import time
+        start_time = time.time()
+        document_slots = document_slots or {}
+        
+        document_extractions = {}
+        document_classifications = {}
+        file_paths = {}  # Track original file paths
+        seal_analyses = []  # Seal and signature analysis results
+        doc_counter = 0
+        total_files = len(documents)
+        
+        print(f"\n{'='*70}")
+        print("EKAKSH V3 - COMPREHENSIVE DOCUMENT VERIFICATION")
+        print(f"{'='*70}")
+        print(f"Processing {total_files} file(s)...")
+        print(f"Supported formats: PDF, {', '.join(ext.upper() for ext in SUPPORTED_IMAGE_EXTENSIONS)}")
+        print()
+        
+        # Process each file
+        for file_idx, file_path in enumerate(documents):
+            file_name = os.path.basename(file_path)
+            file_type = get_file_type(file_path)
+            
+            print(f"\n{'='*70}")
+            print(f"Processing File {file_idx+1}/{total_files}: {file_name} ({file_type.upper()})")
+            print(f"{'='*70}")
+            
+            if file_type == 'unsupported':
+                print(f"[!] Unsupported file type: {file_path}")
+                print(f"  Supported extensions: {SUPPORTED_EXTENSIONS}")
+                continue
+            
+            try:
+                if file_type == 'pdf':
+                    # NEW STRATEGY: Parse entire PDF first, then detect boundaries
+                    # Step 1: Parse complete document with maximum quality
+                    parsed_data = self.parse_document_complete(file_path)
+                    
+                    # Save parsed text with page numbers to file
+                    # parsed_text_file = save_parsed_text_with_pages(parsed_data, file_path)
+                    # if parsed_text_file:
+                    #     print(f"\n  ✓ Parsed text saved to: {os.path.basename(parsed_text_file)}")
+                    
+                    # Step 2: Detect document boundaries within parsed text
+                    boundaries = self.detect_document_boundaries(parsed_data)
+                    
+                    if not boundaries.boundaries:
+                        print(f"[!] No document boundaries detected in {file_name}")
+                        doc_key = f"doc_{doc_counter+1}_{file_name}"
+                        document_classifications[doc_key] = DocumentClassification(
+                            detected_type=DocumentType.UNKNOWN,
+                            confidence=0.0,
+                            is_readable=False,
+                            quality_issues=["No document boundaries detected"]
+                        )
+                        document_extractions[doc_key] = {"error": "No boundaries detected"}
+                        file_paths[doc_key] = file_path
+                        doc_counter += 1
+                        continue
+                    
+                    # Step 3: Extract text for each detected document segment
+                    print(f"\n{'='*70}")
+                    print(f"PHASE 3: EXTRACTING DOCUMENTS FROM BOUNDARIES")
+                    print(f"{'='*70}")
+                    
+                    for doc_idx, boundary in enumerate(boundaries.boundaries):
+                        doc_counter += 1
+                        doc_type = boundary.detected_type
+                        pages_info = f"pages_{boundary.start_page}-{boundary.end_page}"
+                        
+                        # Extract text for this segment from parsed pages
+                        segment_pages = parsed_data["pages"][boundary.start_page - 1:boundary.end_page]
+                        segment_text = "\n\n".join([page["text"] for page in segment_pages])
+                        
+                        # Create unique key for this document
+                        doc_key = f"doc_{doc_counter}_{doc_type.value}_{pages_info}"
+                        
+                        print(f"\n  Processing segment {doc_idx+1}/{len(boundaries.boundaries)}: {doc_type.value} ({pages_info})")
+                        print(f"    -> Confidence: {boundary.confidence:.2f}")
+                        if boundary.key_indicators:
+                            print(f"    -> Indicators: {', '.join(boundary.key_indicators[:3])}")
+                        
+                        # Classify this segment (verify/reclassify if needed)
+                        if doc_type == DocumentType.UNKNOWN or boundary.confidence < 0.5:
+                            print(f"    -> Re-classifying (low confidence)...")
+                            classification = self.classify_document(segment_text[:10000])
+                            
+                            # Pattern-based fallback: always run to catch PAN/Aadhaar that LLM may miss
+                            pattern_type, pattern_confidence = reclassify_by_patterns(segment_text, classification.detected_type)
+                            if pattern_confidence > 0.5:
+                                # Prefer pattern result for identity docs (PAN, Aadhaar) - LLM often mislabels when deed text is mixed in
+                                if pattern_type in (DocumentType.PAN_CARD, DocumentType.AADHAAR_CARD) and pattern_confidence >= 0.7:
+                                    classification.detected_type = pattern_type
+                                    classification.confidence = max(classification.confidence, pattern_confidence)
+                                    print(f"    -> Pattern override: {pattern_type.value} (conf: {pattern_confidence:.2f}) - identity doc")
+                                elif classification.detected_type == DocumentType.UNKNOWN or classification.confidence < 0.4:
+                                    classification.detected_type = pattern_type
+                                    classification.confidence = max(classification.confidence, pattern_confidence)
+                            
+                            doc_type = classification.detected_type
+                            print(f"    -> Re-classified as: {doc_type.value} (conf: {classification.confidence:.2f})")
+                        else:
+                            # Use boundary detection result (trust pattern-based PAN/Aadhaar)
+                            classification = DocumentClassification(
+                                detected_type=doc_type,
+                                confidence=boundary.confidence,
+                                is_readable=True,
+                                quality_issues=None
+                            )
+                        
+                        # Store classification
+                        document_classifications[doc_key] = classification
+                        file_paths[doc_key] = f"{file_path} ({pages_info})"
+                        
+                        # Create doc_data structure for extraction
+                        doc_data = {
+                            "text": segment_text,
+                            "pages": list(range(boundary.start_page, boundary.end_page + 1)),
+                            "language": {"language": "en", "language_name": "English"},
+                            "entities": [],
+                            "primary_entity": None,
+                            "start_page": boundary.start_page,
+                            "end_page": boundary.end_page
+                        }
+                        
+                        # Extract data and analyze
+                        extraction, seal_analysis = self._extract_and_analyze_document(
+                            doc_type, segment_text, doc_data
+                        )
+                        document_extractions[doc_key] = extraction
+                        if seal_analysis:
+                            seal_analyses.append(seal_analysis)
+                    
+                    print(f"{'='*70}\n")
+                
+                else:  # Image file
+                    doc_counter += 1
+                    print(f"  Parsing image...")
+                    
+                    # Parse image
+                    doc_text = self.parse_image(file_path)
+                    
+                    # Save parsed text for image (single page)
+                    if doc_text and len(doc_text.strip()) >= 20:
+                        image_parsed_data = {
+                            "pages": [{
+                                "page_number": 1,
+                                "text": doc_text,
+                                "char_count": len(doc_text),
+                                "word_count": len(doc_text.split()),
+                                "quality_score": self._assess_text_quality(doc_text)
+                            }],
+                            "full_text": doc_text,
+                            "total_pages": 1,
+                            "quality_score": self._assess_text_quality(doc_text)
+                        }
+                        # parsed_text_file = save_parsed_text_with_pages(image_parsed_data, file_path)
+                        # if parsed_text_file:
+                        #     print(f"  ✓ Parsed text saved to: {os.path.basename(parsed_text_file)}")
+                    
+                    if not doc_text or len(doc_text.strip()) < 20:
+                        expected_type_str = document_slots.get(file_path)
+                        slot_type = None
+                        if expected_type_str:
+                            try:
+                                slot_type = DocumentType(expected_type_str)
+                                print(f"[!] Could not extract text from image {file_name}; counting as {slot_type.value} (from upload slot)")
+                            except (ValueError, KeyError):
+                                pass
+                        if slot_type is None:
+                            print(f"[!] Could not extract text from image {file_name}")
+                            slot_type = DocumentType.UNKNOWN
+                            doc_key = f"doc_{doc_counter}_{file_name}"
+                            document_classifications[doc_key] = DocumentClassification(
+                                detected_type=slot_type,
+                                confidence=0.0,
+                                is_readable=False,
+                                quality_issues=["Could not extract text from image"]
+                            )
+                        else:
+                            doc_key = f"doc_{doc_counter}_{slot_type.value}_{file_name}"
+                            document_classifications[doc_key] = DocumentClassification(
+                                detected_type=slot_type,
+                                confidence=0.4,
+                                is_readable=False,
+                                quality_issues=["Uploaded but could not extract text - counted by slot"]
+                            )
+                        document_extractions[doc_key] = {"error": "Text extraction failed", "source_pages": [1]}
+                        file_paths[doc_key] = file_path
+                        doc_counter += 1
+                        continue
+                    
+                    # Detect language and translate if needed
+                    print(f"  Detecting language...")
+                    lang_detection = self.detect_language(doc_text)
+                    
+                    if lang_detection.needs_translation:
+                        print(f"  Translating from {lang_detection.language_name}...")
+                        doc_text = self.translate_to_english(doc_text, lang_detection.language_name)
+                    
+                    # Classify document
+                    print(f"  Classifying document...")
+                    classification = self.classify_document(doc_text)
+                    
+                    # If classification is UNKNOWN or low confidence, try pattern-based reclassification then slot hint
+                    if classification.detected_type == DocumentType.UNKNOWN or classification.confidence < 0.4:
+                        pattern_type, pattern_confidence = reclassify_by_patterns(doc_text, classification.detected_type)
+                        if pattern_confidence > 0.5:
+                            print(f"    -> LLM classified as: {classification.detected_type.value} (conf: {classification.confidence:.2f})")
+                            print(f"    -> Pattern-based reclassification: {pattern_type.value} (conf: {pattern_confidence:.2f})")
+                            classification.detected_type = pattern_type
+                            classification.confidence = max(classification.confidence, pattern_confidence)
+                        # If still UNKNOWN/low and we have an expected type from UI slot, use it so uploaded doc counts as present
+                        expected_type_str = document_slots.get(file_path)
+                        if (classification.detected_type == DocumentType.UNKNOWN or classification.confidence < 0.5) and expected_type_str:
+                            try:
+                                slot_type = DocumentType(expected_type_str)
+                                print(f"    -> Using upload slot type: {slot_type.value}")
+                                classification.detected_type = slot_type
+                                classification.confidence = max(classification.confidence, 0.5)
+                            except (ValueError, KeyError):
+                                pass
+                    
+                    doc_type = classification.detected_type
+                    print(f"    -> Type: {doc_type.value} (confidence: {classification.confidence:.2f})")
+                    
+                    doc_key = f"doc_{doc_counter}_{doc_type.value}_{file_name}"
+                    document_classifications[doc_key] = classification
+                    file_paths[doc_key] = file_path
+                    
+                    # Create doc_data for extraction
+                    doc_data = {
+                        "text": doc_text,
+                        "pages": [1],
+                        "language": lang_detection.model_dump(),
+                        "entities": [],
+                        "primary_entity": None
+                    }
+                    
+                    # Extract data and analyze
+                    extraction, seal_analysis = self._extract_and_analyze_document(
+                        doc_type, doc_text, doc_data
+                    )
+                    document_extractions[doc_key] = extraction
+                    if seal_analysis:
+                        seal_analyses.append(seal_analysis)
+                
+            except Exception as e:
+                print(f"[X] Error processing {file_name}: {e}")
+                doc_counter += 1
+                doc_key = f"doc_{doc_counter}_{file_name}_error"
+                document_classifications[doc_key] = DocumentClassification(
+                    detected_type=DocumentType.UNKNOWN,
+                    confidence=0.0,
+                    is_readable=False,
+                    quality_issues=[f"Processing error: {str(e)}"]
+                )
+                document_extractions[doc_key] = {"error": str(e)}
+                file_paths[doc_key] = file_path
+        
+        # ================================================================
+        # PHASE 2: ANALYSIS
+        # ================================================================
+        
+        print(f"\n{'='*70}")
+        print("PHASE 2: ANALYSIS")
+        print(f"{'='*70}")
+        
+        # Analyze document presence
+        print("\n[1/5] Analyzing document presence...")
+        document_presence = self.analyze_document_presence(
+            document_classifications=document_classifications,
+            document_extractions=document_extractions
+        )
+        
+        # Detailed presence analysis
+        presence_details, missing_critical, missing_important, missing_recommended = \
+            self.analyze_document_presence_detailed(
+                document_classifications=document_classifications,
+                document_extractions=document_extractions
+            )
+        
+        print(f"  -> Documents present: {len([d for d in presence_details if d.is_present])}")
+        print(f"  -> Missing critical: {len(missing_critical)}")
+        print(f"  -> Missing important: {len(missing_important)}")
+        
+        # Perform consistency checks
+        print("\n[2/5] Checking cross-document consistency...")
+        consistency_results, name_consistency_score, property_consistency_score = \
+            self.perform_all_consistency_checks(document_extractions)
+        
+        print(f"  -> Name consistency: {name_consistency_score:.2%}")
+        print(f"  -> Property consistency: {property_consistency_score:.2%}")
+        print(f"  -> Total checks performed: {len(consistency_results)}")
+        
+        # Build person profiles
+        print("\n[3/5] Building person profiles...")
+        person_profiles = self.build_person_profiles(document_extractions)
+        print(f"  -> Profiles built: {len(person_profiles)}")
+        for profile in person_profiles:
+            print(f"    • {profile.role}: {profile.canonical_name} (name consistency: {profile.name_consistency_score:.2%})")
+        
+        # Summarize seal analysis
+        print("\n[4/5] Summarizing seal/signature analysis...")
+        print(f"  -> Documents analyzed: {len(seal_analyses)}")
+        
+        # Generate final result (LLM call - can take 1–2 minutes)
+        print("\n[5/5] Generating verification result... (this may take 1–2 minutes)")
+        import sys
+        sys.stdout.flush()
+        try:
+            result = self.validate_consistency_and_generate_result(
+                document_extractions=document_extractions,
+                document_classifications=document_classifications,
+                document_presence=document_presence,
+                file_paths=file_paths,
+                consistency_results=consistency_results,
+                person_profiles=person_profiles,
+                presence_details=presence_details,
+                missing_critical=missing_critical,
+                missing_important=missing_important,
+                missing_recommended=missing_recommended,
+                seal_analyses=seal_analyses,
+                name_consistency_score=name_consistency_score,
+                property_consistency_score=property_consistency_score
+            )
+        except Exception as e:
+            print(f"  [X] Step 5 failed: {e}")
+            sys.stdout.flush()
+            raise
+        print("  [OK] Verification result generated.")
+        sys.stdout.flush()
+        
+        # Update processing metadata
+        result.processing_time_ms = int((time.time() - start_time) * 1000)
+        result.models_used = ["llama-parse", self.openai_model]
+        result.total_documents_processed = doc_counter
+        result.total_files_processed = total_files
+        
+        return result
+
+    def _extract_and_analyze_document(
+        self,
+        doc_type: DocumentType,
+        doc_text: str,
+        doc_data: Dict[str, Any]
+    ) -> Tuple[Dict[str, Any], Optional[SealSignatureAnalysis]]:
+        """
+        Extract data from a document and perform seal/signature analysis.
+        
+        Args:
+            doc_type: Detected document type
+            doc_text: Document text (translated to English)
+            doc_data: Document metadata (pages, language, entities, etc.)
+            
+        Returns:
+            Tuple of (extraction_dict, seal_analysis)
+        """
+        extraction = None
+        seal_analysis = None
+        
+        print(f"    Extracting data...")
+        
+        try:
+            # Extract based on document type
+            if doc_type == DocumentType.SALE_DEED:
+                extraction = self.extract_sale_deed(doc_text)
+            elif doc_type == DocumentType.GIFT_DEED:
+                extraction = self.extract_sale_deed(doc_text)  # Similar structure
+            elif doc_type == DocumentType.PROPERTY_CARD_7_12:
+                extraction = self.extract_property_card_712(doc_text)
+            elif doc_type == DocumentType.AADHAAR_CARD:
+                extraction = self.extract_aadhaar(doc_text)
+            elif doc_type == DocumentType.PAN_CARD:
+                extraction = self.extract_pan(doc_text)
+            elif doc_type == DocumentType.ENCUMBRANCE_CERTIFICATE:
+                extraction = self.extract_encumbrance_certificate(doc_text)
+            elif doc_type == DocumentType.VOTER_ID:
+                extraction = self.extract_voter_id(doc_text)
+            elif doc_type == DocumentType.DRIVING_LICENSE:
+                extraction = self.extract_driving_license(doc_text)
+            elif doc_type == DocumentType.PASSPORT:
+                extraction = self.extract_passport(doc_text)
+            elif doc_type == DocumentType.POWER_OF_ATTORNEY:
+                extraction = self.extract_power_of_attorney(doc_text)
+            elif doc_type == DocumentType.PROPERTY_TAX_RECEIPT:
+                extraction = self.extract_property_tax_receipt(doc_text)
+            elif doc_type in [DocumentType.NOC_SOCIETY, DocumentType.NOC_BANK, DocumentType.NOC_MUNICIPAL]:
+                extraction = self.extract_noc(doc_text)
+            elif doc_type == DocumentType.MUTATION_ENTRY:
+                extraction = self.extract_mutation_entry(doc_text)
+            else:
+                extraction = self.extract_generic_document(doc_text)
+            
+            # Convert to dict
+            if hasattr(extraction, 'model_dump'):
+                extraction_dict = extraction.model_dump()
+            else:
+                extraction_dict = extraction if isinstance(extraction, dict) else {"raw_text": doc_text[:2000]}
+            
+            # Add metadata
+            extraction_dict["source_pages"] = doc_data.get("pages", [])
+            extraction_dict["language"] = doc_data.get("language", {})
+            
+            if doc_data.get("entities"):
+                extraction_dict["entities"] = [
+                    {"name": e.name, "role": e.role, "type": e.entity_type} 
+                    for e in doc_data["entities"]
+                ] if hasattr(doc_data["entities"][0], 'name') else doc_data["entities"]
+            
+            if doc_data.get("primary_entity"):
+                extraction_dict["primary_entity"] = doc_data["primary_entity"]
+            
+            print(f"    [OK] Extraction complete")
+            
+            # Analyze seals and signatures for relevant document types
+            relevant_for_seal = [
+                DocumentType.SALE_DEED, DocumentType.GIFT_DEED, DocumentType.PROPERTY_CARD_7_12,
+                DocumentType.ENCUMBRANCE_CERTIFICATE, DocumentType.NOC_SOCIETY, DocumentType.NOC_BANK,
+                DocumentType.MUTATION_ENTRY, DocumentType.POWER_OF_ATTORNEY
+            ]
+            
+            if doc_type in relevant_for_seal:
+                print(f"    Analyzing seals and signatures...")
+                try:
+                    seal_analysis = self.analyze_seals_signatures(doc_text, doc_type)
+                    print(f"    [OK] Seal analysis complete")
+                except Exception as se:
+                    print(f"    [!] Seal analysis error: {se}")
+            
+            return extraction_dict, seal_analysis
+            
+        except Exception as e:
+            print(f"    [X] Extraction error: {e}")
+            return {
+                "error": str(e),
+                "raw_text": doc_text[:1000],
+                "source_pages": doc_data.get("pages", [])
+            }, None
+
