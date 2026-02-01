@@ -71,15 +71,16 @@ class ConsistencyMixin:
             elif extraction.get('owner_name'):
                 names_by_doc[f"{doc_key}::owner"] = extraction['owner_name']
         
-        # Compare identity document names with property document names
-        identity_names = {k: v for k, v in names_by_doc.items() 
+        # Compare identity document names (Aadhaar, PAN) with buyer/purchaser names only.
+        # The provided Aadhaar and PAN belong to the buyer, not the seller.
+        identity_names = {k: v for k, v in names_by_doc.items()
                         if 'aadhaar' in k.lower() or 'pan' in k.lower()}
-        property_names = {k: v for k, v in names_by_doc.items() 
-                         if k not in identity_names}
+        buyer_names = {k: v for k, v in names_by_doc.items()
+                       if k not in identity_names and name_roles.get(k) == "buyer"}
         
-        # Check each identity name against property document names
+        # Check each identity name against buyer/purchaser names only (not seller)
         for id_key, id_name in identity_names.items():
-            for prop_key, prop_name in property_names.items():
+            for prop_key, prop_name in buyer_names.items():
                 similarity = calculate_name_similarity(id_name, prop_name)
                 
                 is_consistent = similarity >= 0.75  # 75% threshold
