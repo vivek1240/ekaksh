@@ -154,17 +154,17 @@ if __name__ == "__main__":
                 json_mod.dump(result.model_dump(), f, indent=2, ensure_ascii=False)
         else:
             print_result_summary(result)
-            save_result_json(result, "verification_results_v3.json")
+            # save_result_json(result, "verification_results_v3.json")  # disabled for speed; re-enable later
         if args.output:
             print(f"Result written to {args.output}")
         sys.exit(0)
 
     # Default demo mode
     documents = [
-        r"C:\Users\91626\Downloads\TC_success_001\sale_deed.pdf",
-        r"C:\Users\91626\Downloads\TC_success_001\pan.pdf",
-        r"C:\Users\91626\Downloads\TC_success_001\aadhaar.pdf",
-        r"C:\Users\91626\Downloads\TC_success_001\7_12_extract.pdf"
+        r"C:\Users\91626\Downloads\Test_demo\TC_failure_003\sale_deed (4).pdf",
+        # r"C:\Users\91626\Downloads\TC_failure_003\pan.pdf",
+        r"C:\Users\91626\Downloads\Test_demo\TC_failure_003\aadhaar (4).pdf",
+        r"C:\Users\91626\Downloads\Test_demo\TC_failure_003\7_12_extract (4).pdf"
     ]
 
     print("="*70)
@@ -182,7 +182,7 @@ if __name__ == "__main__":
     print("  ✓ Name matching across documents")
     print("  ✓ Property details verification")
     print("  ✓ Buyer-seller chain validation")
-    print("  ✓ Seal and signature detection")
+    # print("  ✓ Seal and signature detection")  # disabled for speed; re-enable later
     print("  ✓ Missing document identification")
     print("  ✓ Comprehensive reporting")
     print()
@@ -190,7 +190,7 @@ if __name__ == "__main__":
 
     result = engine.verify_documents_only(documents)
     print_result_summary(result)
-    save_result_json(result, "verification_results_v3.json")
+    # save_result_json(result, "verification_results_v3.json")  # disabled for speed; re-enable later
 
     print(f"\n✓ Verification complete!")
     print(f"  Result ID: {result.verification_id}")

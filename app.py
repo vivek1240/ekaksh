@@ -292,106 +292,119 @@ def main():
 
     st.caption(f"Total: {len(all_uploads)} document(s) ready — {[f.name for f in all_uploads]}")
 
-    # Submit for verification (runs in subprocess to avoid "Event loop is closed" with LlamaParse + Streamlit)
-    st.subheader("2. Submit for verification")
-    run_verification = st.button("Submit for verification", type="primary")
-    if run_verification:
-        with st.spinner("Parsing and verifying documents… This may take 1–3 minutes."):
-            try:
-                paths = []
-                document_slots = {}
-                base_dir = get_upload_dir()
-                for type_str, upload in slot_uploads:
-                    if upload is None:
-                        continue
-                    path = save_uploaded_file(upload, base_dir, slot_prefix=type_str)
-                    if path:
-                        paths.append(path)
-                        document_slots[path] = type_str
-                if not paths:
-                    st.error("No files could be saved. Please try again.")
-                else:
-                    project_dir = os.path.dirname(os.path.abspath(__file__))
-                    engine_script = os.path.join(project_dir, "ekaksh_engine.py")
-                    fd_slots, slots_path = tempfile.mkstemp(suffix=".json", prefix="ekaksh_slots_")
-                    fd_out, result_path = tempfile.mkstemp(suffix=".json", prefix="ekaksh_result_")
-                    os.close(fd_out)
-                    try:
-                        with os.fdopen(fd_slots, "w", encoding="utf-8") as f:
-                            json.dump(document_slots, f, indent=0)
-                    except Exception:
-                        os.close(fd_slots)
-                        raise
+    # Only save files to disk when uploads actually changed (avoids rewriting on every rerun)
+    upload_signature = tuple((slot, (f.name, f.size)) for slot, f in slot_uploads if f is not None)
+    if upload_signature != st.session_state.get("upload_signature"):
+        paths = []
+        document_slots = {}
+        base_dir = get_upload_dir()
+        for type_str, upload in slot_uploads:
+            if upload is None:
+                continue
+            path = save_uploaded_file(upload, base_dir, slot_prefix=type_str)
+            if path:
+                paths.append(path)
+                document_slots[path] = type_str
+        st.session_state["upload_signature"] = upload_signature
+        st.session_state["saved_paths"] = paths
+        st.session_state["document_slots"] = document_slots
+    paths = st.session_state.get("saved_paths", [])
+    document_slots = st.session_state.get("document_slots", {})
 
-                    cmd = [
-                        sys.executable,
-                        "-X", "utf8",
-                        engine_script,
-                        "--paths", *paths,
-                        "--slots-json", slots_path,
-                        "--output", result_path,
-                    ]
-                    env = os.environ.copy()
-                    env["PYTHONIOENCODING"] = "utf-8"
-                    proc = subprocess.run(
-                        cmd,
-                        cwd=project_dir,
-                        env=env,
-                        timeout=600,
-                        capture_output=True,
-                        text=True,
-                        encoding="utf-8",
-                        errors="replace",
-                    )
-                    try:
-                        os.unlink(slots_path)
-                    except Exception:
-                        pass
-
-                    # Treat as success if result file exists and parses (engine may exit non-zero due to library atexit)
-                    result_loaded = False
-                    result_file_existed = os.path.exists(result_path)
-                    if result_file_existed:
+    # Fragment: only this block reruns when you click Submit (rest of page does not)
+    @st.fragment
+    def verification_section():
+        paths = st.session_state.get("saved_paths", [])
+        document_slots = st.session_state.get("document_slots", {})
+        st.subheader("2. Submit for verification")
+        run_verification = st.button("Submit for verification", type="primary")
+        if run_verification:
+            with st.spinner("Parsing and verifying documents… This may take 1–3 minutes."):
+                try:
+                    if not paths:
+                        st.error("No files could be saved. Please try again.")
+                    else:
+                        project_dir = os.path.dirname(os.path.abspath(__file__))
+                        engine_script = os.path.join(project_dir, "ekaksh_engine.py")
+                        fd_slots, slots_path = tempfile.mkstemp(suffix=".json", prefix="ekaksh_slots_")
+                        fd_out, result_path = tempfile.mkstemp(suffix=".json", prefix="ekaksh_result_")
+                        os.close(fd_out)
                         try:
-                            with open(result_path, "r", encoding="utf-8") as f:
-                                result_data = json.load(f)
-                            from models import EkakshVerificationResult
-                            result = EkakshVerificationResult.model_validate(result_data)
-                            st.session_state["last_result"] = result
-                            st.session_state["verification_id"] = result.verification_id
-                            st.session_state["verification_just_done"] = True
-                            result_loaded = True
-                        except Exception as parse_err:
-                            st.error("Could not parse verification result.")
-                            st.exception(parse_err)
-                        finally:
+                            with os.fdopen(fd_slots, "w", encoding="utf-8") as f:
+                                json.dump(document_slots, f, indent=0)
+                        except Exception:
+                            os.close(fd_slots)
+                            raise
+
+                        cmd = [
+                            sys.executable,
+                            "-X", "utf8",
+                            engine_script,
+                            "--paths", *paths,
+                            "--slots-json", slots_path,
+                            "--output", result_path,
+                        ]
+                        env = os.environ.copy()
+                        env["PYTHONIOENCODING"] = "utf-8"
+                        proc = subprocess.run(
+                            cmd,
+                            cwd=project_dir,
+                            env=env,
+                            timeout=600,
+                            capture_output=True,
+                            text=True,
+                            encoding="utf-8",
+                            errors="replace",
+                        )
+                        try:
+                            os.unlink(slots_path)
+                        except Exception:
+                            pass
+
+                        result_loaded = False
+                        result_file_existed = os.path.exists(result_path)
+                        if result_file_existed:
                             try:
-                                os.unlink(result_path)
-                            except Exception:
-                                pass
+                                with open(result_path, "r", encoding="utf-8") as f:
+                                    result_data = json.load(f)
+                                from models import EkakshVerificationResult
+                                result = EkakshVerificationResult.model_validate(result_data)
+                                st.session_state["last_result"] = result
+                                st.session_state["verification_id"] = result.verification_id
+                                st.session_state["verification_just_done"] = True
+                                result_loaded = True
+                            except Exception as parse_err:
+                                st.error("Could not parse verification result.")
+                                st.exception(parse_err)
+                            finally:
+                                try:
+                                    os.unlink(result_path)
+                                except Exception:
+                                    pass
 
-                    if not result_loaded and not result_file_existed:
-                        st.error("Verification process failed — no result file was produced.")
-                        if proc.returncode != 0:
-                            if proc.stderr:
-                                st.code(proc.stderr, language="text")
-                            if proc.stdout:
-                                st.code(proc.stdout, language="text")
-            except subprocess.TimeoutExpired:
-                st.error("Verification timed out (10 minutes). Try with fewer or smaller documents.")
-            except Exception as e:
-                st.exception(e)
-                st.error("Verification failed. See error above. You can run from command line: `python ekaksh_engine.py --paths <file1> <file2> ... --output result.json`")
+                        if not result_loaded and not result_file_existed:
+                            st.error("Verification process failed — no result file was produced.")
+                            if proc.returncode != 0:
+                                if proc.stderr:
+                                    st.code(proc.stderr, language="text")
+                                if proc.stdout:
+                                    st.code(proc.stdout, language="text")
+                except subprocess.TimeoutExpired:
+                    st.error("Verification timed out (10 minutes). Try with fewer or smaller documents.")
+                except Exception as e:
+                    st.exception(e)
+                    st.error("Verification failed. See error above. You can run from command line: `python ekaksh_engine.py --paths <file1> <file2> ... --output result.json`")
 
-    # Always show result from session when available (persists across Streamlit re-runs)
-    if "last_result" in st.session_state:
-        result_obj = st.session_state["last_result"]
-        if st.session_state.get("verification_just_done"):
-            st.balloons()
-            st.session_state["verification_just_done"] = False
-        st.subheader("3. Result")
-        render_result(result_obj)
-        st.caption(f"Verification ID: {st.session_state.get('verification_id', '')}")
+        if "last_result" in st.session_state:
+            result_obj = st.session_state["last_result"]
+            if st.session_state.get("verification_just_done"):
+                st.balloons()
+                st.session_state["verification_just_done"] = False
+            st.subheader("3. Result")
+            render_result(result_obj)
+            st.caption(f"Verification ID: {st.session_state.get('verification_id', '')}")
+
+    verification_section()
 
 
 if __name__ == "__main__":

@@ -88,7 +88,7 @@ class DocumentType(str, Enum):
     UNKNOWN = "unknown"
 
 
-# Required documents for different transaction types
+# Required documents for property transfer (fast path: 4 docs only; rest later)
 REQUIRED_DOCS_PROPERTY_TRANSFER = {
     "critical": [
         DocumentType.SALE_DEED,
@@ -97,11 +97,11 @@ REQUIRED_DOCS_PROPERTY_TRANSFER = {
     ],
     "important": [
         DocumentType.PROPERTY_CARD_7_12,
-        DocumentType.ENCUMBRANCE_CERTIFICATE,
+        # DocumentType.ENCUMBRANCE_CERTIFICATE,  # re-enable later
     ],
     "recommended": [
-        DocumentType.PROPERTY_TAX_RECEIPT,
-        DocumentType.NOC_SOCIETY,
-        DocumentType.MUTATION_ENTRY,
+        # DocumentType.PROPERTY_TAX_RECEIPT,
+        # DocumentType.NOC_SOCIETY,
+        # DocumentType.MUTATION_ENTRY,
     ]
 }

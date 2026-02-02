@@ -644,9 +644,9 @@ class EkakshEngine(
         for profile in person_profiles:
             print(f"    • {profile.role}: {profile.canonical_name} (name consistency: {profile.name_consistency_score:.2%})")
         
-        # Summarize seal analysis
-        print("\n[4/5] Summarizing seal/signature analysis...")
-        print(f"  -> Documents analyzed: {len(seal_analyses)}")
+        # Seal/signature analysis disabled for fast UI
+        # print("\n[4/5] Summarizing seal/signature analysis...")
+        # print(f"  -> Documents analyzed: {len(seal_analyses)}")
         
         # Generate final result (LLM call - can take 1–2 minutes)
         print("\n[5/5] Generating verification result... (this may take 1–2 minutes)")
@@ -706,35 +706,37 @@ class EkakshEngine(
         print(f"    Extracting data...")
         
         try:
-            # Extract based on document type
+            # Fast path: only full extraction for 4 document types (sale deed, aadhaar, pan, 7/12); rest later
             if doc_type == DocumentType.SALE_DEED:
                 extraction = self.extract_sale_deed(doc_text)
-            elif doc_type == DocumentType.GIFT_DEED:
-                extraction = self.extract_sale_deed(doc_text)  # Similar structure
             elif doc_type == DocumentType.PROPERTY_CARD_7_12:
                 extraction = self.extract_property_card_712(doc_text)
             elif doc_type == DocumentType.AADHAAR_CARD:
                 extraction = self.extract_aadhaar(doc_text)
             elif doc_type == DocumentType.PAN_CARD:
                 extraction = self.extract_pan(doc_text)
-            elif doc_type == DocumentType.ENCUMBRANCE_CERTIFICATE:
-                extraction = self.extract_encumbrance_certificate(doc_text)
-            elif doc_type == DocumentType.VOTER_ID:
-                extraction = self.extract_voter_id(doc_text)
-            elif doc_type == DocumentType.DRIVING_LICENSE:
-                extraction = self.extract_driving_license(doc_text)
-            elif doc_type == DocumentType.PASSPORT:
-                extraction = self.extract_passport(doc_text)
-            elif doc_type == DocumentType.POWER_OF_ATTORNEY:
-                extraction = self.extract_power_of_attorney(doc_text)
-            elif doc_type == DocumentType.PROPERTY_TAX_RECEIPT:
-                extraction = self.extract_property_tax_receipt(doc_text)
-            elif doc_type in [DocumentType.NOC_SOCIETY, DocumentType.NOC_BANK, DocumentType.NOC_MUNICIPAL]:
-                extraction = self.extract_noc(doc_text)
-            elif doc_type == DocumentType.MUTATION_ENTRY:
-                extraction = self.extract_mutation_entry(doc_text)
             else:
+                # Other doc types: minimal extraction for now (re-enable full extraction later)
                 extraction = self.extract_generic_document(doc_text)
+            # Commented out for speed; re-enable when supporting more doc types:
+            # elif doc_type == DocumentType.GIFT_DEED:
+            #     extraction = self.extract_sale_deed(doc_text)
+            # elif doc_type == DocumentType.ENCUMBRANCE_CERTIFICATE:
+            #     extraction = self.extract_encumbrance_certificate(doc_text)
+            # elif doc_type == DocumentType.VOTER_ID:
+            #     extraction = self.extract_voter_id(doc_text)
+            # elif doc_type == DocumentType.DRIVING_LICENSE:
+            #     extraction = self.extract_driving_license(doc_text)
+            # elif doc_type == DocumentType.PASSPORT:
+            #     extraction = self.extract_passport(doc_text)
+            # elif doc_type == DocumentType.POWER_OF_ATTORNEY:
+            #     extraction = self.extract_power_of_attorney(doc_text)
+            # elif doc_type == DocumentType.PROPERTY_TAX_RECEIPT:
+            #     extraction = self.extract_property_tax_receipt(doc_text)
+            # elif doc_type in [DocumentType.NOC_SOCIETY, DocumentType.NOC_BANK, DocumentType.NOC_MUNICIPAL]:
+            #     extraction = self.extract_noc(doc_text)
+            # elif doc_type == DocumentType.MUTATION_ENTRY:
+            #     extraction = self.extract_mutation_entry(doc_text)
             
             # Convert to dict
             if hasattr(extraction, 'model_dump'):
@@ -757,22 +759,21 @@ class EkakshEngine(
             
             print(f"    [OK] Extraction complete")
             
-            # Analyze seals and signatures for relevant document types
-            relevant_for_seal = [
-                DocumentType.SALE_DEED, DocumentType.GIFT_DEED, DocumentType.PROPERTY_CARD_7_12,
-                DocumentType.ENCUMBRANCE_CERTIFICATE, DocumentType.NOC_SOCIETY, DocumentType.NOC_BANK,
-                DocumentType.MUTATION_ENTRY, DocumentType.POWER_OF_ATTORNEY
-            ]
+            # Seal and signature analysis disabled for fast UI; re-enable later
+            # relevant_for_seal = [
+            #     DocumentType.SALE_DEED, DocumentType.GIFT_DEED, DocumentType.PROPERTY_CARD_7_12,
+            #     DocumentType.ENCUMBRANCE_CERTIFICATE, DocumentType.NOC_SOCIETY, DocumentType.NOC_BANK,
+            #     DocumentType.MUTATION_ENTRY, DocumentType.POWER_OF_ATTORNEY
+            # ]
+            # if doc_type in relevant_for_seal:
+            #     print(f"    Analyzing seals and signatures...")
+            #     try:
+            #         seal_analysis = self.analyze_seals_signatures(doc_text, doc_type)
+            #         print(f"    [OK] Seal analysis complete")
+            #     except Exception as se:
+            #         print(f"    [!] Seal analysis error: {se}")
             
-            if doc_type in relevant_for_seal:
-                print(f"    Analyzing seals and signatures...")
-                try:
-                    seal_analysis = self.analyze_seals_signatures(doc_text, doc_type)
-                    print(f"    [OK] Seal analysis complete")
-                except Exception as se:
-                    print(f"    [!] Seal analysis error: {se}")
-            
-            return extraction_dict, seal_analysis
+            return extraction_dict, None  # seal_analysis disabled for speed
             
         except Exception as e:
             print(f"    [X] Extraction error: {e}")
