@@ -161,10 +161,10 @@ if __name__ == "__main__":
 
     # Default demo mode
     documents = [
-        r"C:\Users\91626\Downloads\Test_demo\TC_failure_003\sale_deed (4).pdf",
-        # r"C:\Users\91626\Downloads\TC_failure_003\pan.pdf",
-        r"C:\Users\91626\Downloads\Test_demo\TC_failure_003\aadhaar (4).pdf",
-        r"C:\Users\91626\Downloads\Test_demo\TC_failure_003\7_12_extract (4).pdf"
+        r"C:\Users\91626\Downloads\Test_demo\TC_success_001\sale_deed.pdf",
+        r"C:\Users\91626\Downloads\Test_demo\TC_success_001\pan.pdf",
+        r"C:\Users\91626\Downloads\Test_demo\TC_success_001\aadhaar.pdf",
+        r"C:\Users\91626\Downloads\Test_demo\TC_success_001\7_12_extract.pdf"
     ]
 
     print("="*70)
