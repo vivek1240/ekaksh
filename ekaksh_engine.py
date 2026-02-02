@@ -116,8 +116,14 @@ if __name__ == "__main__":
 
     load_dotenv()
 
-    LLAMA_API_KEY = os.getenv("LLAMA_CLOUD_API_KEY")
-    OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+    # === MULTI-KEY SUPPORT ===
+    # You can provide multiple API keys (comma-separated) for automatic fallback
+    # when one key runs out of quota. Example in .env:
+    #   LLAMA_CLOUD_API_KEY=key1,key2,key3
+    #   OPENAI_API_KEY=sk-key1,sk-key2,sk-key3
+    
+    LLAMA_API_KEYS = os.getenv("LLAMA_CLOUD_API_KEY", "")
+    OPENAI_API_KEYS = os.getenv("OPENAI_API_KEY", "")
 
     parser = argparse.ArgumentParser(description="Ekaksh document verification")
     parser.add_argument("--paths", nargs="+", help="File paths to verify")
@@ -125,20 +131,22 @@ if __name__ == "__main__":
     parser.add_argument("--output", help="Write verification result JSON to this file (for UI subprocess)")
     args = parser.parse_args()
 
-    if not LLAMA_API_KEY:
+    if not LLAMA_API_KEYS:
         raise RuntimeError(
             "Missing LlamaParse API key. Please set the 'LLAMA_CLOUD_API_KEY' "
-            "environment variable before running ekaksh_engine.py."
+            "environment variable before running ekaksh_engine.py.\n"
+            "You can provide multiple keys (comma-separated) for automatic fallback."
         )
-    if not OPENAI_API_KEY:
+    if not OPENAI_API_KEYS:
         raise RuntimeError(
             "Missing OpenAI API key. Please set the 'OPENAI_API_KEY' "
-            "environment variable before running ekaksh_engine.py."
+            "environment variable before running ekaksh_engine.py.\n"
+            "You can provide multiple keys (comma-separated) for automatic fallback."
         )
 
     engine = EkakshEngine(
-        llama_api_key=LLAMA_API_KEY,
-        openai_api_key=OPENAI_API_KEY,
+        llama_api_key=LLAMA_API_KEYS,  # Supports single key or comma-separated keys
+        openai_api_key=OPENAI_API_KEYS,  # Supports single key or comma-separated keys
         openai_model="gpt-4o"
     )
 

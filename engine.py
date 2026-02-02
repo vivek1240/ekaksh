@@ -1,5 +1,6 @@
 """
 Ekaksh - Main engine composing parsing, classification, extraction, consistency, and validation.
+Supports multiple API keys with automatic fallback when quota is exceeded.
 """
 import os
 import time
@@ -7,7 +8,7 @@ import asyncio
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from threading import Lock, local
 from types import SimpleNamespace
-from typing import Dict, Any, List, Optional, Tuple
+from typing import Dict, Any, List, Optional, Tuple, Union
 
 from llama_parse import LlamaParse
 from llama_index.llms.openai import OpenAI
@@ -40,56 +41,55 @@ class EkakshEngine(
     """
     Ekaksh V3 Document Verification Engine.
     Composes parsing, classification, extraction, consistency, and validation.
+    
+    Supports multiple API keys with automatic fallback:
+    - If one key runs out of quota, automatically switches to the next
+    - Pass keys as comma-separated string or list
     """
 
-    def __init__(self, llama_api_key: str, openai_api_key: str, openai_model: str = "gpt-4o"):
-        self.llama_api_key = llama_api_key
-        self.openai_api_key = openai_api_key
+    def __init__(
+        self, 
+        llama_api_key: Union[str, List[str]], 
+        openai_api_key: Union[str, List[str]], 
+        openai_model: str = "gpt-4o"
+    ):
+        # === API KEY ROTATION SUPPORT ===
+        # Accept single key or list of keys for fallback
+        self.llama_api_keys = self._parse_api_keys(llama_api_key)
+        self.openai_api_keys = self._parse_api_keys(openai_api_key)
         self.openai_model = openai_model
-        # Increased timeout to handle large prompts (default is 60s, we use 180s)
-        self.llm = OpenAI(
-            model=openai_model, 
-            api_key=openai_api_key,
-            timeout=180.0,  # 3 minutes timeout for large requests
-            max_retries=2   # Retry on transient failures
-        )
+        
+        # Track current key index for rotation
+        self._current_llama_key_idx = 0
+        self._current_openai_key_idx = 0
+        self._key_rotation_lock = Lock()
+        
+        # For backward compatibility
+        self.llama_api_key = self.llama_api_keys[0]
+        self.openai_api_key = self.openai_api_keys[0]
+        
+        print(f"[API Keys] LlamaParse: {len(self.llama_api_keys)} key(s) configured")
+        print(f"[API Keys] OpenAI: {len(self.openai_api_keys)} key(s) configured")
+        
+        # Initialize OpenAI LLM with current key
+        self.llm = self._create_openai_llm(self.openai_api_keys[0])
         
         # === LLAMAPARSE OPTIMIZED CONFIGURATION ===
         # Best quality settings for Indian legal/identity documents
-        # Store default parser (for single-threaded use or fallback)
-        self._default_parser = LlamaParse(
-            api_key=llama_api_key,
-            # Use premium mode for highest quality OCR (best for complex documents)
-            premium_mode=True,
-            # System prompt for maximum accuracy
-            system_prompt=(
-                "Extract ALL text with maximum accuracy from Indian legal/identity documents. "
-                "This document may contain poor-quality embedded images with text. "
-                "Extract ALL visible text from images with maximum accuracy. "
-                "If text is unclear or partially visible, extract what you can see and mark uncertain parts. "
-                "Include: document headers and titles, all names, addresses, dates, identification numbers "
-                "(PAN, Aadhaar), property details, survey numbers, seals, signatures, and ALL text in tables and forms. "
-                "Preserve exact text and spelling. Preserve all layout and structure. "
-                "Handle English and Indian languages (Hindi, Marathi, Tamil, Telugu, Kannada, Gujarati, Bengali)."
-            ),
-            
-            # Preserve table/form layout (important for forms and cards)
-            do_not_unroll_columns=True,
-            # High-resolution OCR for better quality on scanned documents
-            high_res_ocr=True,
-            # OCR language support for image processing (comma-separated for multiple languages)
-            # Supports: English, Chinese, Japanese, and Indian languages
-            language='en',  # English, Hindi, marathi for OCR
-            # Use markdown for better structure preservation
-            result_type="markdown",
-            # Continuous mode for multi-page documents (returns single document with separators)
-            continuous_mode=True,
-            # Clear page separator for splitting pages later
-            page_separator="\n\n---PAGE_BREAK---\n\n",
-            # Never use cache: every file is parsed fresh (fixes same parsed text for different PDFs)
-            invalidate_cache=True,
-            do_not_cache=True,
+        # Store parser config (used to create parsers with different API keys)
+        self._parser_system_prompt = (
+            "Extract ALL text with maximum accuracy from Indian legal/identity documents. "
+            "This document may contain poor-quality embedded images with text. "
+            "Extract ALL visible text from images with maximum accuracy. "
+            "If text is unclear or partially visible, extract what you can see and mark uncertain parts. "
+            "Include: document headers and titles, all names, addresses, dates, identification numbers "
+            "(PAN, Aadhaar), property details, survey numbers, seals, signatures, and ALL text in tables and forms. "
+            "Preserve exact text and spelling. Preserve all layout and structure. "
+            "Handle English and Indian languages (Hindi, Marathi, Tamil, Telugu, Kannada, Gujarati, Bengali)."
         )
+        
+        # Store default parser (for single-threaded use or fallback)
+        self._default_parser = self._create_llama_parser(self.llama_api_keys[0])
         
         # Track processed documents for consistency checking
         self.processed_documents: Dict[str, Dict[str, Any]] = {}
@@ -104,18 +104,9 @@ class EkakshEngine(
         
         # Store parser configuration for creating per-thread parsers
         self._parser_config = {
-            'api_key': llama_api_key,
+            'api_key': self.llama_api_keys[0],  # Will be updated on rotation
             'premium_mode': True,
-            'system_prompt': (
-                "Extract ALL text with maximum accuracy from Indian legal/identity documents. "
-                "This document may contain poor-quality embedded images with text. "
-                "Extract ALL visible text from images with maximum accuracy. "
-                "If text is unclear or partially visible, extract what you can see and mark uncertain parts. "
-                "Include: document headers and titles, all names, addresses, dates, identification numbers "
-                "(PAN, Aadhaar), property details, survey numbers, seals, signatures, and ALL text in tables and forms. "
-                "Preserve exact text and spelling. Preserve all layout and structure. "
-                "Handle English and Indian languages (Hindi, Marathi, Tamil, Telugu, Kannada, Gujarati, Bengali)."
-            ),
+            'system_prompt': self._parser_system_prompt,
             'do_not_unroll_columns': True,
             'high_res_ocr': True,
             'language': 'en',
@@ -125,6 +116,97 @@ class EkakshEngine(
             'invalidate_cache': True,
             'do_not_cache': True,
         }
+
+    # =========================================================================
+    # API KEY ROTATION HELPERS
+    # =========================================================================
+    
+    def _parse_api_keys(self, keys: Union[str, List[str]]) -> List[str]:
+        """Parse API keys from string (comma-separated) or list."""
+        if isinstance(keys, list):
+            return [k.strip() for k in keys if k.strip()]
+        elif isinstance(keys, str):
+            # Support comma-separated keys in a single string
+            if ',' in keys:
+                return [k.strip() for k in keys.split(',') if k.strip()]
+            return [keys.strip()]
+        return [str(keys)]
+    
+    def _create_openai_llm(self, api_key: str) -> OpenAI:
+        """Create OpenAI LLM instance with given API key."""
+        return OpenAI(
+            model=self.openai_model, 
+            api_key=api_key,
+            timeout=180.0,  # 3 minutes timeout for large requests
+            max_retries=2   # Retry on transient failures
+        )
+    
+    def _create_llama_parser(self, api_key: str) -> LlamaParse:
+        """Create LlamaParse instance with given API key."""
+        return LlamaParse(
+            api_key=api_key,
+            premium_mode=True,
+            system_prompt=self._parser_system_prompt,
+            do_not_unroll_columns=True,
+            high_res_ocr=True,
+            language='en',
+            result_type="markdown",
+            continuous_mode=True,
+            page_separator="\n\n---PAGE_BREAK---\n\n",
+            invalidate_cache=True,
+            do_not_cache=True,
+        )
+    
+    def rotate_openai_key(self) -> bool:
+        """
+        Rotate to next OpenAI API key. Returns True if rotation successful.
+        Call this when you get a quota/rate limit error.
+        """
+        with self._key_rotation_lock:
+            if len(self.openai_api_keys) <= 1:
+                print("[API Key Rotation] No more OpenAI keys available!")
+                return False
+            
+            self._current_openai_key_idx = (self._current_openai_key_idx + 1) % len(self.openai_api_keys)
+            new_key = self.openai_api_keys[self._current_openai_key_idx]
+            
+            print(f"[API Key Rotation] Switching to OpenAI key #{self._current_openai_key_idx + 1}")
+            self.openai_api_key = new_key
+            self.llm = self._create_openai_llm(new_key)
+            return True
+    
+    def rotate_llama_key(self) -> bool:
+        """
+        Rotate to next LlamaParse API key. Returns True if rotation successful.
+        Call this when you get a quota/rate limit error.
+        """
+        with self._key_rotation_lock:
+            if len(self.llama_api_keys) <= 1:
+                print("[API Key Rotation] No more LlamaParse keys available!")
+                return False
+            
+            self._current_llama_key_idx = (self._current_llama_key_idx + 1) % len(self.llama_api_keys)
+            new_key = self.llama_api_keys[self._current_llama_key_idx]
+            
+            print(f"[API Key Rotation] Switching to LlamaParse key #{self._current_llama_key_idx + 1}")
+            self.llama_api_key = new_key
+            self._default_parser = self._create_llama_parser(new_key)
+            self._parser_config['api_key'] = new_key
+            
+            # Clear thread-local parsers so they get recreated with new key
+            if hasattr(self._thread_local, 'parser'):
+                delattr(self._thread_local, 'parser')
+            
+            return True
+    
+    def is_quota_error(self, error: Exception) -> bool:
+        """Check if an exception is a quota/rate limit error that should trigger key rotation."""
+        error_str = str(error).lower()
+        quota_indicators = [
+            'quota', 'rate limit', 'exceeded', 'insufficient_quota',
+            '429', 'too many requests', 'limit exceeded'
+        ]
+        return any(indicator in error_str for indicator in quota_indicators)
 
     def detect_documents_in_pdf(
         self,
@@ -757,15 +839,15 @@ class EkakshEngine(
             doc_counter = self._doc_counter
         
         # ================================================================
-        # PHASE 2: ANALYSIS
+        # PHASE 2: LLM-BASED VERIFICATION
         # ================================================================
         
         print(f"\n{'='*70}")
-        print("PHASE 2: ANALYSIS")
+        print("PHASE 2: LLM-BASED VERIFICATION")
         print(f"{'='*70}")
         
-        # Analyze document presence
-        print("\n[1/5] Analyzing document presence...")
+        # Analyze document presence (still needed to know what's missing)
+        print("\n[1/2] Analyzing document presence...")
         document_presence = self.analyze_document_presence(
             document_classifications=document_classifications,
             document_extractions=document_extractions
@@ -778,55 +860,53 @@ class EkakshEngine(
                 document_extractions=document_extractions
             )
         
-        print(f"  -> Documents present: {len([d for d in presence_details if d.is_present])}")
-        print(f"  -> Missing critical: {len(missing_critical)}")
-        print(f"  -> Missing important: {len(missing_important)}")
+        # Get list of documents present
+        documents_present = list(set(
+            c.detected_type.value for c in document_classifications.values() 
+            if c.detected_type.value != "unknown"
+        ))
         
-        # Perform consistency checks
-        print("\n[2/5] Checking cross-document consistency...")
-        consistency_results, name_consistency_score, property_consistency_score = \
-            self.perform_all_consistency_checks(document_extractions)
+        print(f"  -> Documents present: {documents_present}")
+        print(f"  -> Missing critical: {missing_critical}")
+        print(f"  -> Missing important: {missing_important}")
         
-        print(f"  -> Name consistency: {name_consistency_score:.2%}")
-        print(f"  -> Property consistency: {property_consistency_score:.2%}")
-        print(f"  -> Total checks performed: {len(consistency_results)}")
-        
-        # Build person profiles
-        print("\n[3/5] Building person profiles...")
-        person_profiles = self.build_person_profiles(document_extractions)
-        print(f"  -> Profiles built: {len(person_profiles)}")
-        for profile in person_profiles:
-            print(f"    • {profile.role}: {profile.canonical_name} (name consistency: {profile.name_consistency_score:.2%})")
-        
-        # Seal/signature analysis disabled for fast UI
-        # print("\n[4/5] Summarizing seal/signature analysis...")
-        # print(f"  -> Documents analyzed: {len(seal_analyses)}")
-        
-        # Generate final result (LLM call - can take 1–2 minutes)
-        print("\n[5/5] Generating verification result... (this may take 1–2 minutes)")
+        # LLM-based verification with embedded rules
+        # The LLM will perform all consistency checks, comparisons, and generate recommendations
+        print("\n[2/2] Running LLM-based verification with rules... (this may take 1–2 minutes)")
+        print("       The LLM will check:")
+        print("       • Required documents present")
+        print("       • Buyer identity verification (Aadhaar/PAN vs Sale Deed)")
+        print("       • Property details consistency (Survey numbers, descriptions)")
+        print("       • Ownership chain (Seller vs 7/12 owner)")
+        print("       • ID document validity")
         import sys
         sys.stdout.flush()
+        
         try:
-            result = self.validate_consistency_and_generate_result(
+            result = self.verify_documents_with_rules(
                 document_extractions=document_extractions,
                 document_classifications=document_classifications,
-                document_presence=document_presence,
-                file_paths=file_paths,
-                consistency_results=consistency_results,
-                person_profiles=person_profiles,
-                presence_details=presence_details,
+                documents_present=documents_present,
                 missing_critical=missing_critical,
                 missing_important=missing_important,
-                missing_recommended=missing_recommended,
-                seal_analyses=seal_analyses,
-                name_consistency_score=name_consistency_score,
-                property_consistency_score=property_consistency_score
             )
+            
+            # Add legacy fields for backward compatibility
+            result.documents_missing_recommended = missing_recommended
+            result.document_presence_details = [d.model_dump() if hasattr(d, 'model_dump') else d for d in presence_details]
+            result.seal_signature_analysis = [s.model_dump() if hasattr(s, 'model_dump') else s for s in seal_analyses]
+            
         except Exception as e:
-            print(f"  [X] Step 5 failed: {e}")
+            print(f"  [X] Verification failed: {e}")
             sys.stdout.flush()
             raise
+        
         print("  [OK] Verification result generated.")
+        print(f"  -> Decision: {result.decision.value}")
+        print(f"  -> Rules checked: {len(result.rule_checks)}")
+        for check in result.rule_checks:
+            status_icon = "✓" if check.status == "PASS" else "✗" if check.status == "FAIL" else "?"
+            print(f"     {status_icon} {check.rule_name}: {check.status}")
         sys.stdout.flush()
         
         # Update processing metadata

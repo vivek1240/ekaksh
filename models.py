@@ -286,6 +286,17 @@ class SealSignatureAnalysis(BaseModel):
 # PYDANTIC MODELS - VALIDATION OUTPUT
 # ============================================================================
 
+class RuleCheckResult(BaseModel):
+    """Result of a single verification rule check (LLM-based)"""
+    rule_name: str = Field(description="Name of the rule being checked")
+    rule_description: str = Field(description="What this rule verifies")
+    status: str = Field(description="PASS, FAIL, or CANNOT_VERIFY")
+    severity: IssueSeverity = Field(description="Severity if failed: CRITICAL, HIGH, MEDIUM, LOW")
+    findings: str = Field(description="Detailed explanation of what was found")
+    values_compared: Optional[Any] = Field(default=None, description="Values that were compared (dict or list)")
+    recommendation: Optional[str] = Field(default=None, description="Specific recommendation if failed")
+
+
 class ValidationIssue(BaseModel):
     """Individual validation issue found"""
     issue_id: str = Field(description="Unique issue identifier")
@@ -333,32 +344,52 @@ class EkakshVerificationResult(BaseModel):
     """Complete verification result from Ekaksh"""
     verification_id: str = Field(description="Unique verification ID")
     timestamp: str = Field(description="Verification timestamp")
-    processing_time_ms: int = Field(description="Total processing time in milliseconds")
+    processing_time_ms: int = Field(default=0, description="Total processing time in milliseconds")
     total_documents_processed: int = Field(default=0, description="Total number of documents processed")
     total_files_processed: int = Field(default=0, description="Total number of input files processed")
     decision: DecisionStatus = Field(description="Final decision: PASS, NEEDS_CORRECTION, REJECT, MANUAL_REVIEW")
     overall_confidence: float = Field(description="Overall confidence score 0-1")
+    
+    # Document presence
     documents_present: List[str] = Field(default=[], description="List of document types that are present")
     documents_missing_critical: List[str] = Field(default=[], description="Critical documents that are missing")
     documents_missing_important: List[str] = Field(default=[], description="Important documents that are missing")
     documents_missing_recommended: List[str] = Field(default=[], description="Recommended documents that are missing")
+    
+    # Rule-based verification (LLM-determined)
+    rule_checks: List[RuleCheckResult] = Field(default=[], description="Results of each verification rule check")
+    
+    # Person information
+    buyer_name: Optional[str] = Field(default=None, description="Identified buyer name")
+    seller_name: Optional[str] = Field(default=None, description="Identified seller name")
+    property_owner_name: Optional[str] = Field(default=None, description="Property owner from 7/12")
+    
+    # Legacy fields (for backward compatibility)
     document_presence_details: List[Dict[str, Any]] = Field(default=[], description="Detailed presence info per document type")
-    document_results: List[DocumentValidationResult] = Field(description="Per-document results")
-    cross_validation_results: List[CrossValidationResult] = Field(description="Cross-document validation results")
+    document_results: List[DocumentValidationResult] = Field(default=[], description="Per-document results")
+    cross_validation_results: List[CrossValidationResult] = Field(default=[], description="Cross-document validation results")
     missing_documents: List[str] = Field(default=[], description="Required documents that were not provided")
     consistency_checks: List[Dict[str, Any]] = Field(default=[], description="Results of all consistency checks")
     name_consistency_score: float = Field(default=0.0, description="Overall name consistency across documents 0-1")
     property_consistency_score: float = Field(default=0.0, description="Property details consistency 0-1")
     person_profiles: List[Dict[str, Any]] = Field(default=[], description="Aggregated person profiles from documents")
     seal_signature_analysis: List[Dict[str, Any]] = Field(default=[], description="Seal and signature verification results")
-    all_issues: List[ValidationIssue] = Field(description="All issues found across documents")
-    blocking_issues: List[str] = Field(description="Issue IDs that are blocking")
+    
+    # Issues and recommendations
+    all_issues: List[ValidationIssue] = Field(default=[], description="All issues found across documents")
+    blocking_issues: List[str] = Field(default=[], description="Issue IDs that are blocking")
     issues_by_severity: Dict[str, int] = Field(default={}, description="Count of issues by severity level")
-    summary_en: str = Field(description="Summary message in English")
-    summary_mr: str = Field(description="Summary message in Marathi")
-    summary_hi: str = Field(description="Summary message in Hindi")
+    
+    # Summaries
+    summary_en: str = Field(default="", description="Summary message in English")
+    summary_mr: str = Field(default="", description="Summary message in Marathi")
+    summary_hi: str = Field(default="", description="Summary message in Hindi")
+    
+    # What's good/missing/wrong
     whats_good: List[str] = Field(default=[], description="List of things that passed verification")
     whats_missing: List[str] = Field(default=[], description="List of missing documents/information")
     whats_wrong: List[str] = Field(default=[], description="List of issues/inconsistencies found")
-    models_used: List[str] = Field(description="AI models used in verification")
-    reasoning_chain: List[str] = Field(description="Step-by-step reasoning for audit")
+    
+    # Metadata
+    models_used: List[str] = Field(default=[], description="AI models used in verification")
+    reasoning_chain: List[str] = Field(default=[], description="Step-by-step reasoning for audit")
