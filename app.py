@@ -1035,6 +1035,32 @@ Date & Time: {datetime.now().strftime('%d %B %Y, %H:%M:%S IST')}
     return report
 
 
+def inject_voice_widget():
+    """Inject Pax Voice AI widget into the Streamlit app."""
+    import streamlit.components.v1 as components
+    components.html("""
+    <script>
+        // Inject Pax Voice AI widget into parent document
+        (function() {
+            if (window.parent && window.parent.document) {
+                var doc = window.parent.document;
+                // Check if widget already exists
+                if (!doc.getElementById('pax-voice-widget-script')) {
+                    var script = doc.createElement('script');
+                    script.id = 'pax-voice-widget-script';
+                    script.src = 'https://groq-voice-frontend-production.up.railway.app/widget.js';
+                    script.setAttribute('data-position', 'bottom-right');
+                    script.setAttribute('data-button-color', '#FF6B35');
+                    script.setAttribute('data-button-size', '60');
+                    script.setAttribute('data-z-index', '10000');
+                    doc.body.appendChild(script);
+                }
+            }
+        })();
+    </script>
+    """, height=0)
+
+
 def main():
     render_nav()
     
@@ -1261,6 +1287,9 @@ def main():
             Processed: {datetime.now().strftime('%d %B %Y, %H:%M IST')}
         </div>
         """, unsafe_allow_html=True)
+    
+    # Pax Voice AI Widget - floating mic button for voice assistance
+    inject_voice_widget()
 
 
 if __name__ == "__main__":
