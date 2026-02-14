@@ -1,0 +1,167 @@
+# config/categories/property_transfer.yaml
+# Ekaksh V4 — Category configuration for property transfer verification
+
+category_id: "property_transfer"
+display_name: "Property Transfer"
+version: "1.0"
+
+# ---------------------------------------------------------------------------
+# Required Documents
+# ---------------------------------------------------------------------------
+required_documents:
+  critical:
+    - document_type: "sale_deed"
+      display_name: "Sale Deed / Conveyance Deed"
+      description: "The primary transfer document"
+    - document_type: "aadhaar_card"
+      display_name: "Aadhaar Card"
+      description: "Identity proof of buyer/seller"
+    - document_type: "pan_card"
+      display_name: "PAN Card"
+      description: "Required for transactions above ₹10 lakh"
+  important:
+    - document_type: "property_card_7_12"
+      display_name: "7/12 Extract / Property Card"
+      description: "Land record extract"
+    - document_type: "encumbrance_certificate"
+      display_name: "Encumbrance Certificate"
+      description: "Proves property is free from legal dues"
+  recommended:
+    - document_type: "property_tax_receipt"
+      display_name: "Property Tax Receipt"
+    - document_type: "noc_society"
+      display_name: "NOC from Society"
+    - document_type: "mutation_entry"
+      display_name: "Mutation Entry"
+
+# ---------------------------------------------------------------------------
+# Metadata to extract (category-specific structured data)
+# ---------------------------------------------------------------------------
+metadata_schema:
+  buyer:
+    name: "string"
+    aadhaar_number: "string"
+    pan_number: "string"
+    address: "string"
+    father_name: "string"
+  seller:
+    name: "string"
+    aadhaar_number: "string"
+    pan_number: "string"
+    address: "string"
+  property:
+    address: "string"
+    survey_number: "string"
+    area_sqft: "number"
+    property_type: "string"
+    municipal_ward: "string"
+  transaction:
+    sale_amount: "number"
+    stamp_duty_paid: "number"
+    registration_date: "date"
+    registration_number: "string"
+    sub_registrar_office: "string"
+
+# ---------------------------------------------------------------------------
+# Validation Rules
+# ---------------------------------------------------------------------------
+rules:
+  # ---- Completeness ----
+  - id: "COMP_001"
+    description: "All critical documents (Sale Deed, Aadhaar, PAN) must be present"
+    severity: "critical"
+    category: "completeness"
+    recommendation_template: "Please upload the missing document: {missing_doc}. This is mandatory for property transfer applications."
+
+  - id: "COMP_002"
+    description: "Important documents (7/12 Extract, Encumbrance Certificate) should be present"
+    severity: "high"
+    category: "completeness"
+    recommendation_template: "We recommend uploading {missing_doc} to strengthen your application and avoid potential delays."
+
+  - id: "COMP_003"
+    description: "All uploaded documents must be legible and not truncated/cut-off"
+    severity: "high"
+    category: "completeness"
+    recommendation_template: "The document '{doc_name}' appears to be {issue}. Please re-upload a clear, complete copy."
+
+  # ---- Accuracy ----
+  - id: "ACC_001"
+    description: "Aadhaar number must be a valid 12-digit number"
+    severity: "critical"
+    category: "accuracy"
+    recommendation_template: "The Aadhaar number extracted ({value}) does not appear valid. Please check and re-upload a clear copy of your Aadhaar card."
+
+  - id: "ACC_002"
+    description: "PAN number must follow the format: 5 letters + 4 digits + 1 letter (e.g., ABCDE1234F)"
+    severity: "critical"
+    category: "accuracy"
+    recommendation_template: "The PAN number ({value}) does not match the expected format. Please verify your PAN card."
+
+  - id: "ACC_003"
+    description: "Sale amount in the deed should be reasonable and above stamp duty threshold"
+    severity: "medium"
+    category: "accuracy"
+    recommendation_template: "The sale amount (₹{value}) appears unusually {issue_detail}. Please verify the Sale Deed reflects the correct transaction amount."
+
+  # ---- Consistency ----
+  - id: "CON_001"
+    description: "Buyer's name must match across Aadhaar, PAN, and Sale Deed (allowing for minor spelling variations)"
+    severity: "critical"
+    category: "consistency"
+    recommendation_template: "Name mismatch detected: '{name_1}' (on {doc_1}) vs '{name_2}' (on {doc_2}). Ensure the name is consistent across all documents, or provide a name-change affidavit."
+
+  - id: "CON_002"
+    description: "Seller's name in the Sale Deed should match the owner name in 7/12 Extract"
+    severity: "high"
+    category: "consistency"
+    recommendation_template: "The seller's name in the Sale Deed ('{name_deed}') does not match the owner in the 7/12 Extract ('{name_712}'). This needs to be reconciled."
+
+  - id: "CON_003"
+    description: "Property details (survey number, area) must match between Sale Deed and 7/12 Extract"
+    severity: "high"
+    category: "consistency"
+    recommendation_template: "Property details mismatch: {detail_type} shows '{value_1}' in Sale Deed but '{value_2}' in 7/12 Extract. Please ensure documents refer to the same property."
+
+  - id: "CON_004"
+    description: "Address in identity documents should reasonably match the property state/district"
+    severity: "low"
+    category: "consistency"
+    recommendation_template: "Your address on {doc_name} is from a different state/district than the property location. This is informational — no action needed unless it's an error."
+
+  # ---- Validity ----
+  - id: "VAL_001"
+    description: "Documents should not be expired (Encumbrance Certificate should be recent — within 6 months)"
+    severity: "medium"
+    category: "validity"
+    recommendation_template: "The {doc_name} appears to be dated {date}, which may be considered outdated. We recommend obtaining a recent copy (within 6 months)."
+
+  - id: "VAL_002"
+    description: "Sale Deed should bear visible registration stamps, signatures, and sub-registrar seal"
+    severity: "high"
+    category: "validity"
+    recommendation_template: "The Sale Deed does not appear to have clear {missing_element}. Please upload the registered (stamped and sealed) version."
+
+  - id: "VAL_003"
+    description: "The property should not show any encumbrance or lien if Encumbrance Certificate is provided"
+    severity: "critical"
+    category: "validity"
+    recommendation_template: "The Encumbrance Certificate indicates an existing {encumbrance_type} on the property. This must be cleared before transfer can proceed."
+
+# ---------------------------------------------------------------------------
+# Scoring Weights
+# ---------------------------------------------------------------------------
+scoring:
+  completeness_weight: 0.35
+  accuracy_weight: 0.25
+  consistency_weight: 0.25
+  validity_weight: 0.15
+
+# ---------------------------------------------------------------------------
+# Decision Thresholds
+# ---------------------------------------------------------------------------
+decision_thresholds:
+  pass_threshold: 0.80
+  needs_correction_threshold: 0.50
+  reject_threshold: 0.30
+  critical_rule_override: true

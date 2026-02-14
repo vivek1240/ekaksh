@@ -1,211 +1,385 @@
-# Ekaksh V3 — Document Verification (First Version)
+# Ekaksh V4 — AI-Powered Document Verification & Recommendation System
 
-**AI-Powered Document Verification for Property Transfer**
-
-Author: Vivek Singh  
-Version: 3.0 (First Version)  
+Author: Vivek Singh
+Version: 4.0
 Last updated: February 2026
 
 ---
 
-## 1. Overview
+## 1. What It Does
 
-**Ekaksh** is a document verification solution for property transfer workflows. It supports multiple file formats (PDF and images), automatically categorizes documents (Aadhaar, PAN, Sale Deed, 7/12 Extract, etc.), performs cross-document consistency checks (names, property details, buyer–seller chain), and produces structured verification reports with confidence scores and issue lists.
+Ekaksh verifies sets of documents submitted for Indian property transfer applications. Given an application's documents (PDFs/images of Sale Deeds, Aadhaar Cards, PAN Cards, 7/12 Extracts, etc.), it:
 
-### 1.1 Key Features
+1. **Parses** each document using a pluggable VLM/OCR parser.
+2. **Classifies** document types automatically (with pattern-based safety nets).
+3. **Validates** against category-specific rules (YAML-driven, no code changes needed).
+4. **Scores** completeness, accuracy, consistency, validity, and system confidence.
+5. **Generates actionable recommendations** with priority, fix instructions, and difficulty.
+6. **Decides**: `PASS`, `NEEDS_CORRECTION`, `REJECT`, or `MANUAL_REVIEW`.
 
-| Feature | Description |
-|--------|-------------|
-| **Multi-format support** | PDF, JPG, JPEG, PNG, TIFF, TIF, BMP, GIF, WebP |
-| **Automatic categorization** | Identifies Aadhaar, PAN, Sale Deed, Gift Deed, 7/12 Extract, Mutation Entry, and other document types |
-| **Cross-document consistency** | Name matching, address matching, property details, buyer–seller chain, survey numbers, seals/signatures |
-| **Missing document detection** | Critical / important / recommended document lists for property transfer |
-| **Confidence scoring** | Overall confidence, name consistency, property consistency |
-| **Structured output** | Pydantic models, JSON export, summary printing |
-
-### 1.2 Architecture
-
-```
-Documents (PDF/Images)
-    → LlamaParse (OCR + extraction)
-    → LLM (classification + validation)
-    → Structured Output (EkakshVerificationResult)
-```
-
-- **Parsing**: LlamaParse with premium mode, high-res OCR, markdown output, page separators.  
-- **Classification**: Document type per file (or per logical document inside a multi-document PDF).  
-- **Extraction**: Structured fields (names, PAN, Aadhaar, property details, dates, amounts, etc.).  
-- **Consistency**: Cross-document checks (names, property, buyer–seller chain, seals/signatures).  
-- **Validation**: Decision (PASS / NEEDS_CORRECTION / REJECT / MANUAL_REVIEW), issues, recommendations.
-
-### 1.3 Required Documents (Property Transfer)
-
-- **Critical**: Sale Deed, Aadhaar Card, PAN Card  
-- **Important**: 7/12 Extract (Property Card), Encumbrance Certificate  
-- **Recommended**: Property Tax Receipt, NOC Society, Mutation Entry  
+Output is a structured JSON verification result served via FastAPI.
 
 ---
 
-## 2. Installation & Setup
+## 2. Architecture
 
-### 2.1 Prerequisites
+```
+Documents (PDF / Images)
+    --> Pluggable Parser (VLM via LiteLLM | LlamaParse | Tesseract | Hybrid)
+    --> Classifier (type detection + pattern safety net)
+    --> Validator (rules from YAML config)
+    --> Scorer (weighted: completeness, accuracy, consistency, validity)
+    --> Recommender (structured, prioritized, actionable)
+    --> VerificationResult JSON
+```
 
-- Python 3.10+  
-- API keys: **Llama Cloud (LlamaParse)** and **OpenAI**
+### Pipeline Flow
 
-### 2.2 Install Dependencies
+```
+POST /api/v1/applications/verify
+  --> ApplicationPipeline.run(app)
+        |-- For each document:
+        |     parse --> classify --> track usage
+        |-- Aggregate metadata across docs
+        |-- Evaluate rules (from category YAML)
+        |-- Compute scores (weighted linear combination)
+        |-- Make decision (threshold + critical-rule override)
+        |-- Generate recommendations
+        |-- Return VerificationResult
+```
 
-From the project root (`ekaksh`):
+### Key Design Decisions
+
+- **Pluggable parsers**: Strategy Pattern with Python Protocol. Swap VLM/OCR via `.env` config, no code changes.
+- **YAML-driven rules**: Add new application categories by dropping a YAML file. No code changes needed.
+- **LiteLLM for provider abstraction**: Switch between Groq, OpenAI, Anthropic by changing model prefix in config.
+- **Composition over inheritance**: Pipeline uses injected components, not mixin inheritance (V3 pattern retired).
+
+---
+
+## 3. Project Structure
+
+```
+ekaksh/
+├── v4/
+│   ├── main.py                      # FastAPI entrypoint
+│   ├── api/
+│   │   ├── routes.py                # All API endpoints
+│   │   ├── schemas.py               # Request/response Pydantic models
+│   │   └── dependencies.py          # Shared dependencies
+│   ├── config/
+│   │   ├── settings.py              # Global settings (env vars)
+│   │   ├── models.py                # LiteLLM model registry
+│   │   ├── parser_config.py         # Parser selection config
+│   │   └── categories/
+│   │       └── property_transfer.yaml
+│   ├── core/
+│   │   ├── pipeline.py              # Per-application pipeline
+│   │   ├── orchestrator.py          # Batch processing (async, rate-limited)
+│   │   ├── classifier.py            # Document type classification
+│   │   ├── validator.py             # Rule evaluation + decision logic
+│   │   ├── scorer.py                # Score computation with reasoning
+│   │   ├── recommender.py           # Recommendation generation
+│   │   └── parsers/
+│   │       ├── base.py              # DocumentParser Protocol + ParsedDocument
+│   │       ├── vlm_parser.py        # VLM via LiteLLM (default)
+│   │       ├── llamaparse_parser.py # LlamaParse adapter
+│   │       ├── tesseract_parser.py  # Tesseract OCR adapter
+│   │       ├── docling_parser.py    # IBM Docling adapter
+│   │       └── hybrid_parser.py     # Cheap-then-expensive router
+│   ├── models/
+│   │   ├── enums.py                 # DecisionStatus, DocumentType, etc.
+│   │   ├── domain.py                # ApplicationRequest, DocumentInput, etc.
+│   │   ├── verification.py          # VerificationResult, ScoreDetail, Recommendation
+│   │   └── tracking.py              # UsageRecord, ApplicationUsageSummary
+│   ├── services/
+│   │   ├── litellm_service.py       # LiteLLM wrapper
+│   │   ├── category_service.py      # YAML config loader
+│   │   └── tracking_service.py      # Cost/token/latency tracking
+│   ├── storage/
+│   │   ├── repository.py            # In-memory + JSON persistence
+│   │   └── dead_letter.py           # Failed batch items
+│   ├── utils/
+│   │   ├── file_utils.py            # File type detection, image conversion
+│   │   ├── text_utils.py            # Name similarity, normalization (ported from V3)
+│   │   └── retry.py                 # Token bucket rate limiter
+│   ├── smoke_test.py                # Quick pipeline validation script
+│   └── streamlit_client.py          # Optional thin UI client
+├── Dockerfile
+├── Procfile
+├── railway.toml
+├── requirements.txt
+└── test_demo/                       # Test case folders (retained from V3)
+```
+
+---
+
+## 4. Installation & Setup
+
+### Prerequisites
+
+- Python 3.11+
+- Conda environment: `ekaksh`
+- At least one API key: OpenAI or Groq
+- Optional: `poppler-utils` (for `pdf2image` PDF rendering)
+
+### Install
 
 ```bash
+conda activate ekaksh
 pip install -r requirements.txt
 ```
 
-Main dependencies: `llama-parse`, `llama-index`, `llama-index-llms-openai`, `pydantic`, `python-dotenv`, `streamlit`.
+### Environment Variables
 
-### 2.3 Environment Variables
-
-Create a `.env` file in the project root:
+Create `.env` in project root (see `.env.example`):
 
 ```env
-LLAMA_CLOUD_API_KEY=your_llama_cloud_api_key
-OPENAI_API_KEY=your_openai_api_key
-```
+# Required — at least one provider key
+OPENAI_API_KEY=your_openai_key
+GROQ_API_KEY=your_groq_key               # optional if using OpenAI
 
-Both keys are required for the engine and the Streamlit app.
+# Optional — LlamaParse adapter
+LLAMA_CLOUD_API_KEY=your_llama_key
+
+# Parser selection
+PARSER_PARSER_TYPE=vlm                    # vlm | llamaparse | tesseract | hybrid
+PARSER_VLM_MODEL=openai/gpt-4o-2024-08-06
+PARSER_VLM_FALLBACK_MODEL=openai/gpt-4o-mini
+```
 
 ---
 
-## 3. Usage
+## 5. Running
 
-### 3.1 Command-Line Interface (CLI)
-
-Verify a list of files:
+### Start API Server
 
 ```bash
-python ekaksh_engine.py --paths "path/to/sale_deed.pdf" "path/to/pan.pdf" "path/to/aadhaar.pdf" "path/to/7_12_extract.pdf"
+conda activate ekaksh
+uvicorn v4.main:app --host 0.0.0.0 --port 8000
 ```
 
-Optional arguments:
+### Health Check
 
-- **`--output <file>`** — Write verification result JSON to the given file (e.g. for UI subprocess).  
-- **`--slots-json <file>`** — JSON file mapping each file path to its expected document type (e.g. `aadhaar_card`, `pan_card`, `sale_deed`, `property_card_7_12`).  
+```
+GET /health
+→ {"status": "ok", "service": "ekaksh-v4", "version": "4.0.0"}
+```
 
-Example with slots and output:
+### Smoke Test (no server needed)
 
 ```bash
-python ekaksh_engine.py --paths deed.pdf aadhaar.pdf pan.pdf 7_12.pdf --slots-json slots.json --output result.json
+conda activate ekaksh
+python -m v4.smoke_test
 ```
 
-If `--output` is omitted, the result is printed with `print_result_summary()` and saved to `verification_results_v3.json`.
+---
 
-### 3.2 Streamlit Web UI
+## 6. API Endpoints
 
-Run the app:
+| Method | Path | Description |
+|--------|------|-------------|
+| `POST` | `/api/v1/applications/verify` | Verify a single application (sync) |
+| `POST` | `/api/v1/applications/batch` | Submit batch (async, returns `batch_id`) |
+| `GET` | `/api/v1/batches/{batch_id}` | Poll batch status |
+| `GET` | `/api/v1/applications/{id}/result` | Get stored verification result |
+| `GET` | `/api/v1/applications/{id}/usage` | Get cost/token usage summary |
+| `GET` | `/api/v1/categories` | List available categories |
+| `GET` | `/api/v1/categories/{id}/rules` | Get rules for a category |
+| `GET` | `/health` | Health check |
+
+### Request Format (`POST /api/v1/applications/verify`)
+
+```json
+{
+  "application_id": "APP-001",
+  "application_type": "property_transfer",
+  "documents": [
+    {
+      "document_id": "doc-1",
+      "filename": "sale_deed.pdf",
+      "content_type": "application/pdf",
+      "data": "<base64-encoded file bytes>",
+      "expected_type": "sale_deed"
+    }
+  ]
+}
+```
+
+### Response Format
+
+```json
+{
+  "application_id": "APP-001",
+  "verification_id": "EKA-20260214...",
+  "timestamp": "2026-02-14T...",
+  "processing_time_ms": 12340,
+  "decision": "PASS",
+  "decision_reasoning": "...",
+  "completeness": { "score": 0.95, "reasoning": "...", "rules_evaluated": [...] },
+  "accuracy":     { "score": 0.90, "reasoning": "...", "rules_evaluated": [...] },
+  "consistency":  { "score": 0.85, "reasoning": "...", "rules_evaluated": [...] },
+  "validity":     { "score": 0.80, "reasoning": "...", "rules_evaluated": [...] },
+  "confidence":   { "score": 0.88, "reasoning": "...", "rules_evaluated": [] },
+  "overall_score": 0.89,
+  "documents_detected": ["sale_deed", "aadhaar_card", "pan_card", "property_card_7_12"],
+  "documents_missing_critical": [],
+  "documents_missing_important": ["encumbrance_certificate"],
+  "recommendations": [
+    {
+      "id": "REC_001",
+      "priority": "high",
+      "rule_id": "COMP_002",
+      "category": "completeness",
+      "title": "...",
+      "description": "...",
+      "action_required": "...",
+      "documents_affected": [],
+      "fix_difficulty": "moderate"
+    }
+  ],
+  "recommendation_summary": {
+    "total_recommendations": 1,
+    "critical_count": 0,
+    "high_count": 1
+  },
+  "usage": {
+    "application_id": "APP-001",
+    "parser_type": "vlm",
+    "total_parse_calls": 4,
+    "total_llm_calls": 2,
+    "total_cost_usd": 0.012,
+    "total_latency_ms": 12340,
+    "parser_model": "openai/gpt-4o-2024-08-06",
+    "llm_model": "rule-engine"
+  }
+}
+```
+
+---
+
+## 7. Scoring System
+
+| Score | What It Measures |
+|-------|-----------------|
+| **completeness** | Are all required documents present and legible? |
+| **accuracy** | Are document details valid (Aadhaar format, PAN format, amounts)? |
+| **consistency** | Do names, property details, ownership chain match across documents? |
+| **validity** | Are documents stamped, signed, unexpired, unencumbered? |
+| **confidence** | How confident is the system in its own extraction quality? |
+| **overall_score** | Weighted combination: `0.35*C + 0.25*A + 0.25*Con + 0.15*V` |
+
+### Decision Logic
+
+| Decision | Condition |
+|----------|-----------|
+| `PASS` | `overall_score >= 0.80` and no critical rule failures |
+| `NEEDS_CORRECTION` | `0.50 <= overall_score < 0.80` |
+| `REJECT` | `overall_score < 0.30` |
+| `MANUAL_REVIEW` | Any critical rule failure (regardless of score) |
+
+---
+
+## 8. Category Configuration
+
+Rules, required documents, metadata schemas, and scoring weights are defined in YAML.
+
+Location: `v4/config/categories/property_transfer.yaml`
+
+To add a new category (e.g., `income_certificate`):
+1. Create `v4/config/categories/income_certificate.yaml`.
+2. Define `required_documents`, `metadata_schema`, `rules`, `scoring`, `decision_thresholds`.
+3. No code changes — the category service auto-discovers YAML files.
+
+### Rule Structure
+
+Each rule has:
+- `id`: unique identifier (e.g., `COMP_001`)
+- `description`: what is being checked
+- `severity`: `critical` | `high` | `medium` | `low`
+- `category`: `completeness` | `accuracy` | `consistency` | `validity`
+- `recommendation_template`: guidance text for LLM recommendations
+
+---
+
+## 9. Pluggable Parsers
+
+All parsers implement the `DocumentParser` Protocol and produce a `ParsedDocument`. Switch via `.env`:
+
+| Parser | `.env` Value | Cost | Best For |
+|--------|-------------|------|----------|
+| VLM (OpenAI/Groq) | `vlm` | Low-Medium | Production — best quality for Indian govt docs |
+| LlamaParse | `llamaparse` | Medium | PDF-heavy, table-rich documents |
+| Tesseract | `tesseract` | Free | Testing, clear printed text |
+| Docling | `docling` | Free | Structured PDFs (local) |
+| Hybrid | `hybrid` | Variable | Large batches — cheap first, VLM fallback |
+
+### Switching Parsers
+
+```env
+PARSER_PARSER_TYPE=vlm
+PARSER_VLM_MODEL=openai/gpt-4o-2024-08-06
+```
+
+No code changes needed.
+
+---
+
+## 10. Required Documents (Property Transfer)
+
+| Priority | Documents |
+|----------|-----------|
+| **Critical** | Sale Deed, Aadhaar Card, PAN Card |
+| **Important** | 7/12 Extract, Encumbrance Certificate |
+| **Recommended** | Property Tax Receipt, NOC from Society, Mutation Entry |
+
+---
+
+## 11. Test Data
+
+Test cases are in `test_demo/`:
+
+```
+test_demo/
+├── TC_success_001/    # Full document set, consistent
+├── TC_success_002/    # Alternate file naming
+├── TC_failure_001/    # Inconsistent documents
+├── TC_failure_002/    # Inconsistent documents
+├── TC_failure_003/    # Missing PAN card
+└── property rejcted app/
+    ├── AI001560/      # Real rejected application
+    └── TU000364/      # Real rejected application
+```
+
+---
+
+## 12. Deployment
+
+### Docker
 
 ```bash
-streamlit run app.py
+docker build -t ekaksh-v4 .
+docker run -p 8000:8000 --env-file .env ekaksh-v4
 ```
 
-1. Upload each document in its slot: **Sale Deed**, **Aadhaar**, **PAN**, **7/12 Extract**.  
-2. Click **Submit for verification**.  
-3. Wait for parsing and verification (typically 1–3 minutes).  
-4. Review decision, confidence, documents present/missing, person profiles, and issues.
+### Railway / Heroku
 
-Verification runs in a subprocess to avoid event-loop issues with LlamaParse in Streamlit.
+Configured via `Procfile` and `railway.toml`. Healthcheck at `/health`.
 
 ---
 
-## 4. Test Demo (First Version)
+## 13. Key Dependencies
 
-The **Test_demo** folder contains sample datasets to exercise Ekaksh V3. 
-
-```
-Test_demo/
-├── TC_success_001/          # Success case – full set, consistent
-│   ├── 7_12_extract.pdf
-│   ├── aadhaar.pdf
-│   ├── pan.pdf
-│   └── sale_deed.pdf
-├── TC_success_002/          # Success case – alternate naming
-│   ├── TC001_7_12_extract.pdf
-│   ├── TC001_aadhaar.pdf
-│   ├── TC001_pan.pdf
-│   └── TC001_sale_deed.pdf
-├── TC_failure_001/          # Failure case – inconsistent or problematic docs
-│   ├── 7_12_extract (2).pdf
-│   ├── aadhaar (2).pdf
-│   ├── pan (2).pdf
-│   └── sale_deed (2).pdf
-├── TC_failure_002/
-│   ├── 7_12_extract (1).pdf
-│   ├── aadhaar (1).pdf
-│   ├── pan (1).pdf
-│   └── sale_deed (1).pdf
-├── TC_failure_003/          # Missing PAN
-│   ├── 7_12_extract (4).pdf
-│   ├── aadhaar (4).pdf
-│   └── sale_deed (4).pdf
-
-
-### 4.2 Running the Test Demo via CLI
-
-From the **ekaksh** project directory, run the engine with the paths for each test case.
-
-**TC_success_001 (expected: PASS or high confidence):**
-
-```powershell
-python ekaksh_engine.py --paths "C:\Users\91626\Downloads\Test_demo\TC_success_001\sale_deed.pdf" "C:\Users\91626\Downloads\Test_demo\TC_success_001\pan.pdf" "C:\Users\91626\Downloads\Test_demo\TC_success_001\aadhaar.pdf" "C:\Users\91626\Downloads\Test_demo\TC_success_001\7_12_extract.pdf" --output result_TC_success_001.json
-```
-
-## 5. Verification Result Structure
-
-The engine returns an `EkakshVerificationResult` (and writes the same structure to JSON). Main fields:
-
-| Field | Description |
-|-------|-------------|
-| `verification_id` | Unique ID (e.g. `EKA-YYYY-MM-DDTHH:MM:SS-xxxx`) |
-| `timestamp` | Processing timestamp |
-| `processing_time_ms` | Total processing time in milliseconds |
-| `decision` | `PASS` \| `NEEDS_CORRECTION` \| `REJECT` \| `MANUAL_REVIEW` |
-| `overall_confidence` | 0–1 |
-| `name_consistency_score` | 0–1 |
-| `property_consistency_score` | 0–1 |
-| `documents_present` | List of detected document types |
-| `documents_missing_critical` | Missing critical documents |
-| `documents_missing_important` | Missing important documents |
-| `documents_missing_recommended` | Missing recommended documents |
-| `document_presence_details` | Per-document presence, confidence, quality, issues |
-| `person_profiles` | Aggregated person data (role, canonical name, ID documents, consistency) |
-| `whats_good` | List of positive findings |
-| `whats_missing` | List of missing items |
-| `whats_wrong` | List of issues found |
-| `all_issues` | Detailed issues with severity and recommendation |
-| `summary_en` | English summary text |
-
----
-
-## 6. Project Files (Reference)
-
-| File | Purpose |
-|------|--------|
-| `ekaksh_engine.py` | Entry point; re-exports engine, models, constants, result I/O; CLI and default demo |
-| `app.py` | Streamlit UI; upload by slot, subprocess verification, result display |
-| `engine.py` | `EkakshEngine`: parsing, classification, extraction, consistency, validation |
-| `constants.py` | Enums (`DecisionStatus`, `IssueSeverity`, `DocumentType`, etc.) and required-doc lists |
-| `models.py` | Pydantic models (extraction, verification result, issues, profiles) |
-| `parsing.py` | LlamaParse integration, page splitting |
-| `classification.py` | Document type classification |
-| `extraction.py` | Structured field extraction per document type |
-| `consistency.py` | Cross-document consistency checks |
-| `analysis.py` | Aggregation and analysis mixin |
-| `validation.py` | Final validation and decision logic |
-| `result_io.py` | Save/load JSON, print summary |
-| `utils.py` | File type, name/address similarity, pattern reclassification |
-| `validation.py` | Validation mixin |
-
----
-
-## 7. Summary
-
-This document describes **Ekaksh V3 (first version)** and its **test demo** using the `Test_demo` folder. Use the CLI or Streamlit app with the provided test cases to validate behavior and compare outputs to the expected outcomes above. For questions or issues, refer to the code in `engine.py`, `ekaksh_engine.py`, and `app.py`.
+| Package | Purpose |
+|---------|---------|
+| `fastapi` / `uvicorn` | API server |
+| `pydantic` / `pydantic-settings` | Data models, config |
+| `litellm` | VLM/LLM provider abstraction |
+| `openai` | OpenAI SDK (used by LiteLLM) |
+| `PyMuPDF` | PDF page rendering to images |
+| `pdf2image` | PDF to image conversion |
+| `Pillow` | Image processing |
+| `pyyaml` | Category config loading |
+| `structlog` | Structured JSON logging |
+| `tenacity` | Retry with backoff |
+| `streamlit` | Optional thin UI client |

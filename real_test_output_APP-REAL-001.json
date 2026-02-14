@@ -1,0 +1,129 @@
+{
+  "application_id": "APP-REAL-001",
+  "verification_id": "EKA-20260214132807-f954854e",
+  "timestamp": "2026-02-14T13:28:07.903426",
+  "processing_time_ms": 1014,
+  "application_type": "property_transfer",
+  "decision": "MANUAL_REVIEW",
+  "decision_reasoning": "Decision based on weighted scores and critical rule override.",
+  "completeness": {
+    "score": 0.833,
+    "reasoning": "Completeness from 3 rules.",
+    "rules_evaluated": [
+      "COMP_001: PASS",
+      "COMP_002: PARTIAL_FAIL",
+      "COMP_003: PASS"
+    ]
+  },
+  "accuracy": {
+    "score": 0.133,
+    "reasoning": "Accuracy from 3 rules.",
+    "rules_evaluated": [
+      "ACC_001: FAIL",
+      "ACC_002: FAIL",
+      "ACC_003: CANNOT_VERIFY"
+    ]
+  },
+  "consistency": {
+    "score": 0.4,
+    "reasoning": "Consistency from 4 rules.",
+    "rules_evaluated": [
+      "CON_001: CANNOT_VERIFY",
+      "CON_002: CANNOT_VERIFY",
+      "CON_003: CANNOT_VERIFY",
+      "CON_004: CANNOT_VERIFY"
+    ]
+  },
+  "validity": {
+    "score": 0.4,
+    "reasoning": "Validity from 3 rules.",
+    "rules_evaluated": [
+      "VAL_001: CANNOT_VERIFY",
+      "VAL_002: CANNOT_VERIFY",
+      "VAL_003: CANNOT_VERIFY"
+    ]
+  },
+  "confidence": {
+    "score": 0.442,
+    "reasoning": "Confidence inferred from extraction and rule evaluability.",
+    "rules_evaluated": []
+  },
+  "overall_score": 0.485,
+  "overall_reasoning": "Weighted linear combination of score components.",
+  "metadata_extracted": {
+    "buyer": {},
+    "seller": {},
+    "property": {},
+    "transaction": {}
+  },
+  "documents_detected": [
+    "property_card_7_12",
+    "aadhaar_card",
+    "pan_card",
+    "sale_deed"
+  ],
+  "documents_missing_critical": [],
+  "documents_missing_important": [
+    "encumbrance_certificate"
+  ],
+  "documents_missing_recommended": [
+    "property_tax_receipt",
+    "noc_society",
+    "mutation_entry"
+  ],
+  "recommendations": [
+    {
+      "id": "REC_002",
+      "priority": "high",
+      "rule_id": "COMP_002",
+      "category": "completeness",
+      "title": "COMP_002 needs attention",
+      "description": "Missing important documents: encumbrance_certificate",
+      "action_required": "Please review the flagged documents and upload corrected copies.",
+      "documents_affected": [],
+      "fix_difficulty": "moderate"
+    },
+    {
+      "id": "REC_004",
+      "priority": "critical",
+      "rule_id": "ACC_001",
+      "category": "accuracy",
+      "title": "ACC_001 needs attention",
+      "description": "Valid Aadhaar pattern not found.",
+      "action_required": "Please review the flagged documents and upload corrected copies.",
+      "documents_affected": [],
+      "fix_difficulty": "moderate"
+    },
+    {
+      "id": "REC_005",
+      "priority": "critical",
+      "rule_id": "ACC_002",
+      "category": "accuracy",
+      "title": "ACC_002 needs attention",
+      "description": "Valid PAN pattern not found.",
+      "action_required": "Please review the flagged documents and upload corrected copies.",
+      "documents_affected": [],
+      "fix_difficulty": "moderate"
+    }
+  ],
+  "recommendation_summary": {
+    "total_recommendations": 3,
+    "critical_count": 2,
+    "high_count": 1,
+    "medium_count": 0,
+    "low_count": 0,
+    "estimated_fix_time": "1-3 days"
+  },
+  "usage": {
+    "application_id": "APP-REAL-001",
+    "parser_type": "vlm",
+    "total_parse_calls": 4,
+    "total_llm_calls": 2,
+    "total_input_tokens": 0,
+    "total_output_tokens": 0,
+    "total_cost_usd": 0.0,
+    "total_latency_ms": 1012,
+    "parser_model": "groq/meta-llama/llama-4-scout-17b-16e-instruct",
+    "llm_model": "rule-engine"
+  }
+}

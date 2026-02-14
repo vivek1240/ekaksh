@@ -1,0 +1,20 @@
+{
+  "parser_name": "vlm",
+  "model": "openai/gpt-4o-2024-08-06",
+  "document_type": "PAN Card",
+  "document_type_confidence": 0.9,
+  "observations": [
+    "The PAN card contains all standard fields including PAN number, name, father's name, and date of birth.",
+    "The signature field is present but not filled in.",
+    "The card includes a placeholder for a photo."
+  ],
+  "usage": {
+    "input_tokens": 852,
+    "output_tokens": 265,
+    "cost_usd": 0.0,
+    "latency_ms": 10813,
+    "model_used": "openai/gpt-4o-2024-08-06",
+    "api_calls_made": 1
+  },
+  "extracted_text_preview": "INCOME TAX DEPARTMENT\nGOVT. OF INDIA\nPermanent Account Number Card\nDFRPD5678M\nPRIYA DESHMUKH\nFather's Name: RAMESH DESHMUKH\nDate of Birth: 22/07/1990\nSignature: ________________"
+}

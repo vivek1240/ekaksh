@@ -1,0 +1,75 @@
+"""LlamaParse adapter (V3-compatibility path)."""
+
+from __future__ import annotations
+
+import time
+from typing import Optional
+
+from v4.core.parsers.base import DocumentParser, ParsedDocument, ParseUsage, ExtractionQuality
+
+
+class LlamaParseParser:
+    """Parses documents using LlamaParse cloud API."""
+
+    def __init__(self, api_key: str, premium_mode: bool = True) -> None:
+        self.api_key = api_key
+        self.premium_mode = premium_mode
+        self._client = None
+        try:
+            from llama_parse import LlamaParse
+
+            self._client = LlamaParse(
+                api_key=api_key,
+                premium_mode=premium_mode,
+                result_type="markdown",
+            )
+        except Exception:
+            self._client = None
+
+    @property
+    def parser_name(self) -> str:
+        return "llamaparse"
+
+    def supported_formats(self) -> list[str]:
+        return ["application/pdf", "image/jpeg", "image/png"]
+
+    async def parse(
+        self,
+        document_id: str,
+        filename: str,
+        content: bytes,
+        content_type: str,
+        hints: Optional[dict] = None,
+    ) -> ParsedDocument:
+        start = time.perf_counter()
+        text = ""
+        observations: list[str] = []
+        if self._client is None:
+            observations.append("llama_parse package unavailable; returned empty text")
+        else:
+            try:
+                # llama-parse supports file-like objects
+                import io
+
+                docs = self._client.load_data(io.BytesIO(content), extra_info={"file_name": filename})
+                text = "\n\n".join(getattr(d, "text", str(d)) for d in docs)
+            except Exception as exc:
+                observations.append(f"LlamaParse failed: {type(exc).__name__}")
+
+        return ParsedDocument(
+            document_id=document_id,
+            source_filename=filename,
+            parser_used=self.parser_name,
+            document_type=(hints or {}).get("expected_type"),
+            document_type_confidence=0.6 if (hints or {}).get("expected_type") else 0.0,
+            extracted_text=text,
+            structured_fields={},
+            extraction_quality=ExtractionQuality.MEDIUM if text else ExtractionQuality.LOW,
+            observations=observations,
+            usage=ParseUsage(
+                latency_ms=int((time.perf_counter() - start) * 1000),
+                model_used="llamaparse",
+                api_calls_made=1 if self._client else 0,
+            ),
+        )
+
