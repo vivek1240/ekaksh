@@ -11,6 +11,32 @@ from v4.services.category_service import CategoryConfig
 from v4.utils.text_utils import calculate_name_similarity
 
 
+def merge_evaluations(
+    rule_evals: list[RuleEvaluation],
+    llm_evals: list[RuleEvaluation],
+) -> list[RuleEvaluation]:
+    """Combine rule-based and LLM evaluations.
+
+    Strategy:
+    - If rule-based says CANNOT_VERIFY → use LLM result entirely.
+    - If both agree → keep that status.
+    - If conflict → use LLM result (LLM augments for semantic/validity checks).
+    """
+    llm_by_rule = {e.rule_id: e for e in llm_evals}
+    merged: list[RuleEvaluation] = []
+    for re_eval in rule_evals:
+        llm_eval = llm_by_rule.get(re_eval.rule_id)
+        if re_eval.status == RuleStatus.CANNOT_VERIFY and llm_eval is not None:
+            merged.append(llm_eval)
+        elif llm_eval is None:
+            merged.append(re_eval)
+        elif re_eval.status == llm_eval.status:
+            merged.append(re_eval)
+        else:
+            merged.append(llm_eval)
+    return merged
+
+
 PAN_REGEX = re.compile(r"\b[A-Z]{5}[0-9]{4}[A-Z]\b")
 AADHAAR_REGEX = re.compile(r"\b\d{4}\s?\d{4}\s?\d{4}\b")
 

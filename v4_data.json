@@ -1,0 +1,489 @@
+{
+  "results": {
+    "APP-001": {
+      "application_id": "APP-001",
+      "verification_id": "EKA-20260215142150-551509ee",
+      "timestamp": "2026-02-15T14:21:50.466195",
+      "processing_time_ms": 6036,
+      "application_type": "property_transfer",
+      "decision": "NEEDS_CORRECTION",
+      "decision_reasoning": "Decision based on weighted scores and critical rule override.",
+      "completeness": {
+        "score": 0.833,
+        "reasoning": "Completeness from 3 rules.",
+        "rules_evaluated": [
+          "COMP_001: PASS",
+          "COMP_002: PARTIAL_FAIL",
+          "COMP_003: PASS"
+        ]
+      },
+      "accuracy": {
+        "score": 0.8,
+        "reasoning": "Accuracy from 3 rules.",
+        "rules_evaluated": [
+          "ACC_001: PASS",
+          "ACC_002: PASS",
+          "ACC_003: CANNOT_VERIFY"
+        ]
+      },
+      "consistency": {
+        "score": 0.55,
+        "reasoning": "Consistency from 4 rules.",
+        "rules_evaluated": [
+          "CON_001: PASS",
+          "CON_002: CANNOT_VERIFY",
+          "CON_003: CANNOT_VERIFY",
+          "CON_004: CANNOT_VERIFY"
+        ]
+      },
+      "validity": {
+        "score": 0.4,
+        "reasoning": "Validity from 3 rules.",
+        "rules_evaluated": [
+          "VAL_001: CANNOT_VERIFY",
+          "VAL_002: CANNOT_VERIFY",
+          "VAL_003: CANNOT_VERIFY"
+        ]
+      },
+      "confidence": {
+        "score": 0.646,
+        "reasoning": "Confidence inferred from extraction and rule evaluability.",
+        "rules_evaluated": []
+      },
+      "overall_score": 0.689,
+      "overall_reasoning": "Weighted linear combination of score components.",
+      "metadata_extracted": {
+        "buyer": {
+          "name": "Rajesh Kumar Sharma"
+        },
+        "seller": {},
+        "property": {
+          "survey_number": "123/4"
+        },
+        "transaction": {}
+      },
+      "documents_detected": [
+        "property_card_7_12",
+        "aadhaar_card",
+        "pan_card",
+        "sale_deed"
+      ],
+      "documents_missing_critical": [],
+      "documents_missing_important": [
+        "encumbrance_certificate"
+      ],
+      "documents_missing_recommended": [
+        "property_tax_receipt",
+        "noc_society",
+        "mutation_entry"
+      ],
+      "recommendations": [
+        {
+          "id": "REC_002",
+          "priority": "high",
+          "rule_id": "COMP_002",
+          "category": "completeness",
+          "title": "Important documents (7/12 Extract, Encumbrance Certificate) should be present",
+          "description": "Missing important documents: encumbrance_certificate",
+          "action_required": "Please review the flagged documents and upload corrected copies.",
+          "documents_affected": [],
+          "fix_difficulty": "moderate"
+        }
+      ],
+      "recommendation_summary": {
+        "total_recommendations": 1,
+        "critical_count": 0,
+        "high_count": 1,
+        "medium_count": 0,
+        "low_count": 0,
+        "estimated_fix_time": "1-3 days"
+      },
+      "usage": {
+        "application_id": "APP-001",
+        "parser_type": "vlm",
+        "total_parse_calls": 13,
+        "total_llm_calls": 8,
+        "total_input_tokens": 20220,
+        "total_output_tokens": 4993,
+        "total_cost_usd": 0.003922,
+        "total_latency_ms": 21624,
+        "parser_model": "groq/meta-llama/llama-4-scout-17b-16e-instruct",
+        "llm_model": "rule-engine"
+      }
+    },
+    "APP-002": {
+      "application_id": "APP-002",
+      "verification_id": "EKA-20260215141856-2185ea6c",
+      "timestamp": "2026-02-15T14:18:56.886691",
+      "processing_time_ms": 7268,
+      "application_type": "property_transfer",
+      "decision": "NEEDS_CORRECTION",
+      "decision_reasoning": "Decision based on weighted scores and critical rule override.",
+      "completeness": {
+        "score": 0.833,
+        "reasoning": "Completeness from 3 rules.",
+        "rules_evaluated": [
+          "COMP_001: PASS",
+          "COMP_002: PARTIAL_FAIL",
+          "COMP_003: PASS"
+        ]
+      },
+      "accuracy": {
+        "score": 0.8,
+        "reasoning": "Accuracy from 3 rules.",
+        "rules_evaluated": [
+          "ACC_001: PASS",
+          "ACC_002: PASS",
+          "ACC_003: CANNOT_VERIFY"
+        ]
+      },
+      "consistency": {
+        "score": 0.55,
+        "reasoning": "Consistency from 4 rules.",
+        "rules_evaluated": [
+          "CON_001: PASS",
+          "CON_002: CANNOT_VERIFY",
+          "CON_003: CANNOT_VERIFY",
+          "CON_004: CANNOT_VERIFY"
+        ]
+      },
+      "validity": {
+        "score": 0.4,
+        "reasoning": "Validity from 3 rules.",
+        "rules_evaluated": [
+          "VAL_001: CANNOT_VERIFY",
+          "VAL_002: CANNOT_VERIFY",
+          "VAL_003: CANNOT_VERIFY"
+        ]
+      },
+      "confidence": {
+        "score": 0.646,
+        "reasoning": "Confidence inferred from extraction and rule evaluability.",
+        "rules_evaluated": []
+      },
+      "overall_score": 0.689,
+      "overall_reasoning": "Weighted linear combination of score components.",
+      "metadata_extracted": {
+        "buyer": {
+          "name": "Rajesh Kumar Sharma"
+        },
+        "seller": {},
+        "property": {
+          "survey_number": "123/4"
+        },
+        "transaction": {}
+      },
+      "documents_detected": [
+        "property_card_7_12",
+        "aadhaar_card",
+        "pan_card",
+        "sale_deed"
+      ],
+      "documents_missing_critical": [],
+      "documents_missing_important": [
+        "encumbrance_certificate"
+      ],
+      "documents_missing_recommended": [
+        "property_tax_receipt",
+        "noc_society",
+        "mutation_entry"
+      ],
+      "recommendations": [
+        {
+          "id": "REC_002",
+          "priority": "high",
+          "rule_id": "COMP_002",
+          "category": "completeness",
+          "title": "Important documents (7/12 Extract, Encumbrance Certificate) should be present",
+          "description": "Missing important documents: encumbrance_certificate",
+          "action_required": "Please review the flagged documents and upload corrected copies.",
+          "documents_affected": [],
+          "fix_difficulty": "moderate"
+        }
+      ],
+      "recommendation_summary": {
+        "total_recommendations": 1,
+        "critical_count": 0,
+        "high_count": 1,
+        "medium_count": 0,
+        "low_count": 0,
+        "estimated_fix_time": "1-3 days"
+      },
+      "usage": {
+        "application_id": "APP-002",
+        "parser_type": "vlm",
+        "total_parse_calls": 4,
+        "total_llm_calls": 2,
+        "total_input_tokens": 5931,
+        "total_output_tokens": 1553,
+        "total_cost_usd": 0.00118,
+        "total_latency_ms": 7035,
+        "parser_model": "groq/meta-llama/llama-4-scout-17b-16e-instruct",
+        "llm_model": "rule-engine"
+      }
+    },
+    "TC_failure_003": {
+      "application_id": "TC_failure_003",
+      "verification_id": "EKA-20260215150914-28d9ce14",
+      "timestamp": "2026-02-15T15:09:14.244090",
+      "processing_time_ms": 32858,
+      "application_type": "property_transfer",
+      "decision": "MANUAL_REVIEW",
+      "decision_reasoning": "Decision based on weighted scores and critical rule override.",
+      "completeness": {
+        "score": 0.667,
+        "reasoning": "Completeness from 3 rules.",
+        "rules_evaluated": [
+          "COMP_001: FAIL",
+          "COMP_002: PASS",
+          "COMP_003: PASS"
+        ]
+      },
+      "accuracy": {
+        "score": 0.8,
+        "reasoning": "Accuracy from 3 rules.",
+        "rules_evaluated": [
+          "ACC_001: PASS",
+          "ACC_002: CANNOT_VERIFY",
+          "ACC_003: PASS"
+        ]
+      },
+      "consistency": {
+        "score": 0.475,
+        "reasoning": "Consistency from 4 rules.",
+        "rules_evaluated": [
+          "CON_001: PASS",
+          "CON_002: CANNOT_VERIFY",
+          "CON_003: FAIL",
+          "CON_004: PARTIAL_FAIL"
+        ]
+      },
+      "validity": {
+        "score": 0.6,
+        "reasoning": "Validity from 3 rules.",
+        "rules_evaluated": [
+          "VAL_001: CANNOT_VERIFY",
+          "VAL_002: PASS",
+          "VAL_003: CANNOT_VERIFY"
+        ]
+      },
+      "confidence": {
+        "score": 0.636,
+        "reasoning": "Confidence inferred from extraction and rule evaluability.",
+        "rules_evaluated": []
+      },
+      "overall_score": 0.642,
+      "overall_reasoning": "Weighted linear combination of score components.",
+      "metadata_extracted": {
+        "buyer": {
+          "name": "Vikram Singh"
+        },
+        "seller": {},
+        "property": {},
+        "transaction": {}
+      },
+      "documents_detected": [
+        "property_card_7_12",
+        "aadhaar_card",
+        "sale_deed"
+      ],
+      "documents_missing_critical": [
+        "pan_card"
+      ],
+      "documents_missing_important": [
+        "encumbrance_certificate"
+      ],
+      "documents_missing_recommended": [
+        "property_tax_receipt",
+        "noc_society",
+        "mutation_entry"
+      ],
+      "recommendations": [
+        {
+          "id": "REC_001",
+          "priority": "critical",
+          "rule_id": "COMP_001",
+          "category": "completeness",
+          "title": "All critical documents (Sale Deed, Aadhaar, PAN) must be present",
+          "description": "Missing critical documents: pan_card",
+          "action_required": "Please review the flagged documents and upload corrected copies.",
+          "documents_affected": [],
+          "fix_difficulty": "moderate"
+        },
+        {
+          "id": "REC_009",
+          "priority": "high",
+          "rule_id": "CON_003",
+          "category": "consistency",
+          "title": "Property details (survey number, area) must match between Sale Deed and 7/12 Extract",
+          "description": "Survey number in Sale Deed (890/6) does not match with 7/12 Extract (890/5).",
+          "action_required": "Please review the flagged documents and upload corrected copies.",
+          "documents_affected": [],
+          "fix_difficulty": "moderate"
+        },
+        {
+          "id": "REC_010",
+          "priority": "low",
+          "rule_id": "CON_004",
+          "category": "consistency",
+          "title": "Address in identity documents should reasonably match the property state/district",
+          "description": "Address in Aadhaar matches the property district, but not the exact locality.",
+          "action_required": "Please review the flagged documents and upload corrected copies.",
+          "documents_affected": [],
+          "fix_difficulty": "moderate"
+        }
+      ],
+      "recommendation_summary": {
+        "total_recommendations": 3,
+        "critical_count": 1,
+        "high_count": 1,
+        "medium_count": 0,
+        "low_count": 1,
+        "estimated_fix_time": "1-3 days"
+      },
+      "usage": {
+        "application_id": "TC_failure_003",
+        "parser_type": "vlm",
+        "total_parse_calls": 3,
+        "total_llm_calls": 4,
+        "total_input_tokens": 9387,
+        "total_output_tokens": 1961,
+        "total_cost_usd": 0.001999,
+        "total_latency_ms": 32600,
+        "parser_model": "groq/meta-llama/llama-4-scout-17b-16e-instruct",
+        "llm_model": "openai/gpt-4o-mini"
+      }
+    },
+    "TC_success_002": {
+      "application_id": "TC_success_002",
+      "verification_id": "EKA-20260215150945-f41ca882",
+      "timestamp": "2026-02-15T15:09:45.882759",
+      "processing_time_ms": 31618,
+      "application_type": "property_transfer",
+      "decision": "MANUAL_REVIEW",
+      "decision_reasoning": "Decision based on weighted scores and critical rule override.",
+      "completeness": {
+        "score": 0.833,
+        "reasoning": "Completeness from 3 rules.",
+        "rules_evaluated": [
+          "COMP_001: PARTIAL_FAIL",
+          "COMP_002: PASS",
+          "COMP_003: PASS"
+        ]
+      },
+      "accuracy": {
+        "score": 1.0,
+        "reasoning": "Accuracy from 3 rules.",
+        "rules_evaluated": [
+          "ACC_001: PASS",
+          "ACC_002: PASS",
+          "ACC_003: PASS"
+        ]
+      },
+      "consistency": {
+        "score": 0.7,
+        "reasoning": "Consistency from 4 rules.",
+        "rules_evaluated": [
+          "CON_001: PASS",
+          "CON_002: CANNOT_VERIFY",
+          "CON_003: PASS",
+          "CON_004: CANNOT_VERIFY"
+        ]
+      },
+      "validity": {
+        "score": 0.6,
+        "reasoning": "Validity from 3 rules.",
+        "rules_evaluated": [
+          "VAL_001: CANNOT_VERIFY",
+          "VAL_002: PASS",
+          "VAL_003: CANNOT_VERIFY"
+        ]
+      },
+      "confidence": {
+        "score": 0.783,
+        "reasoning": "Confidence inferred from extraction and rule evaluability.",
+        "rules_evaluated": []
+      },
+      "overall_score": 0.807,
+      "overall_reasoning": "Weighted linear combination of score components.",
+      "metadata_extracted": {
+        "buyer": {
+          "name": "Rajesh Kumar Sharma"
+        },
+        "seller": {},
+        "property": {
+          "survey_number": "123/4"
+        },
+        "transaction": {}
+      },
+      "documents_detected": [
+        "property_card_7_12",
+        "aadhaar_card",
+        "pan_card",
+        "sale_deed"
+      ],
+      "documents_missing_critical": [],
+      "documents_missing_important": [
+        "encumbrance_certificate"
+      ],
+      "documents_missing_recommended": [
+        "property_tax_receipt",
+        "noc_society",
+        "mutation_entry"
+      ],
+      "recommendations": [
+        {
+          "id": "REC_001",
+          "priority": "critical",
+          "rule_id": "COMP_001",
+          "category": "completeness",
+          "title": "All critical documents (Sale Deed, Aadhaar, PAN) must be present",
+          "description": "Sale Deed, Aadhaar, and PAN are present, but the seller's details are missing in the aggregated metadata.",
+          "action_required": "Please review the flagged documents and upload corrected copies.",
+          "documents_affected": [],
+          "fix_difficulty": "moderate"
+        }
+      ],
+      "recommendation_summary": {
+        "total_recommendations": 1,
+        "critical_count": 1,
+        "high_count": 0,
+        "medium_count": 0,
+        "low_count": 0,
+        "estimated_fix_time": "1-3 days"
+      },
+      "usage": {
+        "application_id": "TC_success_002",
+        "parser_type": "vlm",
+        "total_parse_calls": 4,
+        "total_llm_calls": 5,
+        "total_input_tokens": 8330,
+        "total_output_tokens": 2474,
+        "total_cost_usd": 0.00209,
+        "total_latency_ms": 31490,
+        "parser_model": "groq/meta-llama/llama-4-scout-17b-16e-instruct",
+        "llm_model": "openai/gpt-4o-mini"
+      }
+    }
+  },
+  "batches": {
+    "BATCH-20260215141849-64908ba4": {
+      "batch_id": "BATCH-20260215141849-64908ba4",
+      "created_at": "2026-02-15T14:18:49.419174",
+      "total_applications": 2,
+      "completed": 2,
+      "failed": 0,
+      "pending": 0,
+      "status": "completed"
+    },
+    "BATCH-20260215150945-b76f0c0f": {
+      "batch_id": "BATCH-20260215150945-b76f0c0f",
+      "created_at": "2026-02-15T15:09:45.882759",
+      "total_applications": 2,
+      "completed": 2,
+      "failed": 0,
+      "pending": 0,
+      "status": "completed"
+    }
+  }
+}

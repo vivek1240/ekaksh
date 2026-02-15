@@ -45,6 +45,11 @@ class ParsedDocument(BaseModel):
 
     usage: ParseUsage = Field(default_factory=ParseUsage)
 
+    # Segmentation provenance (when split from a multi-document PDF)
+    source_page_range: Optional[tuple[int, int]] = None
+    segment_index: Optional[int] = None
+    is_multi_doc_source: bool = False
+
 
 @runtime_checkable
 class DocumentParser(Protocol):
@@ -58,6 +63,17 @@ class DocumentParser(Protocol):
         content_type: str,
         hints: Optional[dict] = None,
     ) -> ParsedDocument:
+        ...
+
+    async def parse_multi(
+        self,
+        document_id: str,
+        filename: str,
+        content: bytes,
+        content_type: str,
+        hints: Optional[dict] = None,
+    ) -> list[ParsedDocument]:
+        """Parse a file that may contain multiple documents. Returns one ParsedDocument per document (or segment)."""
         ...
 
     def supported_formats(self) -> list[str]:

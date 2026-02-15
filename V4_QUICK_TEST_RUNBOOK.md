@@ -4,13 +4,21 @@ Purpose: run a fast, reliable V4 parser + pipeline test on this branch.
 
 ## 1) Prerequisites
 
-- Conda environment exists: `ekaksh`
+- Conda installed
 - Valid OpenAI API key
 - Repo checked out to this branch
 
 ## 2) Setup
 
-From repo root:
+From repo root.
+
+**If the `ekaksh` conda environment does not exist, create it first:**
+
+```bash
+conda create -n ekaksh python=3.11 -y
+```
+
+Then activate and install dependencies:
 
 ```bash
 conda activate ekaksh
@@ -32,6 +40,14 @@ PARSER_VLM_FALLBACK_MODEL=openai/gpt-4o-mini
 ## 3) Quick parser probe (single document)
 
 Goal: confirm parser is not using fallback.
+
+**Windows (CMD/PowerShell):** use the script instead (heredoc `<<'PY'` is not supported):
+
+```bash
+python v4_parser_probe.py
+```
+
+**Linux/macOS (bash):**
 
 ```bash
 python - <<'PY'
@@ -67,6 +83,10 @@ Expected:
 - token usage is non-zero (`input_tokens`, `output_tokens`)
 
 ## 4) Full real test (TC_success_001)
+
+**Windows:** `python v4_full_test.py`
+
+**Linux/macOS:**
 
 ```bash
 python - <<'PY'

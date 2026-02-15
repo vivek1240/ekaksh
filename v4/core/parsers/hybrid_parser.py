@@ -64,3 +64,27 @@ class HybridParser:
             return True
         return self.quality_threshold == "high" and result.extraction_quality.value != "high"
 
+    async def parse_multi(
+        self,
+        document_id: str,
+        filename: str,
+        content: bytes,
+        content_type: str,
+        hints: Optional[dict] = None,
+    ) -> list[ParsedDocument]:
+        # Hybrid: use cheap parser's parse_multi if it exists and is non-trivial; else single parse then escalate
+        cheap_results = await self.cheap.parse_multi(
+            document_id, filename, content, content_type, hints
+        )
+        if len(cheap_results) == 1 and not self._needs_escalation(cheap_results[0]):
+            return cheap_results
+        # Otherwise escalate entire file through expensive parser (which may do its own segmentation)
+        expensive_results = await self.expensive.parse_multi(
+            document_id, filename, content, content_type, hints
+        )
+        for r in expensive_results:
+            r.observations.append(
+                f"Escalated from {self.cheap.parser_name} to {self.expensive.parser_name}"
+            )
+        return expensive_results
+

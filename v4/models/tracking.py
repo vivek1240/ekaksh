@@ -14,7 +14,7 @@ class UsageRecord(BaseModel):
     batch_id: Optional[str] = None
     timestamp: datetime
 
-    call_type: Literal["parse", "llm_validate", "llm_recommend"]
+    call_type: Literal["parse", "llm_validate", "llm_recommend", "llm_classification", "llm_evaluation"]
     model_used: str
     parser_type: Optional[str] = None
     provider: str

@@ -14,13 +14,14 @@ class Recommender:
         for i, e in enumerate(rule_evals, start=1):
             if e.status not in {RuleStatus.FAIL, RuleStatus.PARTIAL_FAIL}:
                 continue
+            # Use human-readable rule description as title; reasoning as detail
             recs.append(
                 Recommendation(
                     id=f"REC_{i:03d}",
                     priority=e.severity,
                     rule_id=e.rule_id,
                     category=e.category,
-                    title=f"{e.rule_id} needs attention",
+                    title=e.description,
                     description=e.reasoning or e.description,
                     action_required="Please review the flagged documents and upload corrected copies.",
                     documents_affected=[],

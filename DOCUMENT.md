@@ -188,6 +188,49 @@ python -m v4.smoke_test
 | `GET` | `/api/v1/categories/{id}/rules` | Get rules for a category |
 | `GET` | `/health` | Health check |
 
+### How to experiment
+
+1. **Swagger UI (easiest)**  
+   Start the server, then open in a browser:
+   - **http://127.0.0.1:8000/docs**  
+   Use "Try it out" on `POST /api/v1/applications/verify` or `POST /api/v1/applications/batch`, edit the JSON body, and execute. For `data` in each document, use base64-encoded file bytes (see below).
+
+2. **Single verify with PowerShell**  
+   Encode a PDF and call the API (replace `C:\path\to\your.pdf` with a real file):
+
+   ```powershell
+   $base = [Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\path\to\your.pdf"))
+   $body = @{
+     application_id = "APP-001"
+     application_type = "property_transfer"
+     documents = @(
+       @{
+         document_id = "doc-1"
+         filename = "sale_deed.pdf"
+         content_type = "application/pdf"
+         data = $base
+         expected_type = "sale_deed"
+       }
+     )
+   } | ConvertTo-Json -Depth 5
+   Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/v1/applications/verify" -Method Post -Body $body -ContentType "application/json"
+   ```
+
+3. **Batch (async)**  
+   Same payload shape, but wrap one or more applications in `applications` and optionally set `priority` or `callback_url`:
+
+   ```powershell
+   $body = @{ applications = @($singleAppPayload); priority = "normal" } | ConvertTo-Json -Depth 6
+   Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/v1/applications/batch" -Method Post -Body $body -ContentType "application/json"
+   ```
+   Response includes `batch_id`. Poll status with:
+   - `GET http://127.0.0.1:8000/api/v1/batches/{batch_id}`  
+   Then fetch a result with:
+   - `GET http://127.0.0.1:8000/api/v1/applications/{application_id}/result`
+
+4. **Using the CLI (no server)**  
+   To run verification locally without the API, use `run_verify.py` with a folder of documents (see section 5).
+
 ### Request Format (`POST /api/v1/applications/verify`)
 
 ```json

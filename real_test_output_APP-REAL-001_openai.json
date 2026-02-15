@@ -1,8 +1,8 @@
 {
   "application_id": "APP-REAL-001",
-  "verification_id": "EKA-20260214135227-0ccab5da",
-  "timestamp": "2026-02-14T13:52:27.859672",
-  "processing_time_ms": 45428,
+  "verification_id": "EKA-20260215080636-0e3b8aea",
+  "timestamp": "2026-02-15T08:06:36.754620",
+  "processing_time_ms": 5918,
   "application_type": "property_transfer",
   "decision": "NEEDS_CORRECTION",
   "decision_reasoning": "Decision based on weighted scores and critical rule override.",
@@ -52,7 +52,7 @@
   "overall_reasoning": "Weighted linear combination of score components.",
   "metadata_extracted": {
     "buyer": {
-      "name": "Priya Deshmukh"
+      "name": "PRIYA DESHMUKH"
     },
     "seller": {},
     "property": {},
@@ -99,11 +99,11 @@
     "parser_type": "vlm",
     "total_parse_calls": 4,
     "total_llm_calls": 2,
-    "total_input_tokens": 3761,
-    "total_output_tokens": 1423,
+    "total_input_tokens": 10160,
+    "total_output_tokens": 1316,
     "total_cost_usd": 0.0,
-    "total_latency_ms": 45423,
-    "parser_model": "openai/gpt-4o-2024-08-06",
+    "total_latency_ms": 5915,
+    "parser_model": "groq/meta-llama/llama-4-scout-17b-16e-instruct",
     "llm_model": "rule-engine"
   }
 }

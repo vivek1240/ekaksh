@@ -41,5 +41,14 @@ async def health():
 
 @app.on_event("startup")
 async def startup_event() -> None:
-    log.info("ekaksh_v4_started", host=settings.host, port=settings.port)
+    port = settings.port
+    log.info(
+        "ekaksh_v4_started",
+        host=settings.host,
+        port=port,
+        local_url=f"http://127.0.0.1:{port}",
+        docs_url=f"http://127.0.0.1:{port}/docs",
+    )
+    print(f"\n  Local:   http://127.0.0.1:{port}  (or http://localhost:{port})")
+    print(f"  Docs:    http://127.0.0.1:{port}/docs\n")
 

@@ -61,3 +61,14 @@ class DoclingParser:
             ),
         )
 
+    async def parse_multi(
+        self,
+        document_id: str,
+        filename: str,
+        content: bytes,
+        content_type: str,
+        hints: Optional[dict] = None,
+    ) -> list[ParsedDocument]:
+        parsed = await self.parse(document_id, filename, content, content_type, hints)
+        return [parsed]
+

@@ -7,6 +7,10 @@ import json
 
 import litellm
 
+# Avoid LiteLLM printing "Provider List: https://docs.litellm.ai/docs/providers"
+# when the model string is not recognized (e.g. from completion_cost using response.model).
+litellm.suppress_debug_info = True
+
 
 class LiteLLMService:
     """Thin wrapper around litellm to centralize error handling/config."""
